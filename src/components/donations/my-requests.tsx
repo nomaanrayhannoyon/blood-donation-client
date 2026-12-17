@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import { DonationCard } from "@/components/donations/donation-card";
 import { DonationFilters } from "@/components/donations/donation-filters";
+import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiRequestError } from "@/lib/api";
@@ -74,9 +75,11 @@ export function MyRequests() {
       ) : error ? (
         <p role="alert" className="text-sm text-destructive">{error}</p>
       ) : items.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">
-          No requests yet. Create one to ask for help.
-        </p>
+        <EmptyState
+          title="No requests yet"
+          description="Create your first request to ask the community for help."
+          action={<Button asChild><Link href="/dashboard/requests/new">New request</Link></Button>}
+        />
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {items.map((request) => (

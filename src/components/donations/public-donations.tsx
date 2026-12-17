@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import { DonationCard } from "@/components/donations/donation-card";
 import { DonationFilters } from "@/components/donations/donation-filters";
+import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiRequestError } from "@/lib/api";
@@ -64,9 +65,10 @@ export function PublicDonations() {
       ) : error ? (
         <p role="alert" className="rounded-md bg-destructive/10 p-4 text-sm text-destructive">{error}</p>
       ) : items.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">
-          No open requests match these filters.
-        </p>
+        <EmptyState
+          title="No open requests"
+          description="Try different filters or check back soon."
+        />
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {items.map((request) => (

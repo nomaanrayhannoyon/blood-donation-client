@@ -3,6 +3,7 @@
 import { Droplet, MapPin, Phone } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -106,7 +107,7 @@ export function DonorSearch() {
       ) : error ? (
         <p role="alert" className="rounded-md bg-destructive/10 p-4 text-sm text-destructive">{error}</p>
       ) : items.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">No donors match these filters.</p>
+        <EmptyState title="No donors found" description="Try a different blood group or location." />
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {items.map((donor) => (
