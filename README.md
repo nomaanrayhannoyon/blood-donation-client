@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VitalDrop Client
 
-## Getting Started
+Next.js 15 App Router frontend for the VitalDrop blood donation platform. TypeScript, Tailwind CSS v4, Shadcn UI, Better Auth session cookies and a typed API service layer.
 
-First, run the development server:
+## Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local
+npm run dev      # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`NEXT_PUBLIC_API_URL` must point at the API including `/api` (default `http://localhost:5000/api`). Image upload uses `NEXT_PUBLIC_IMAGEBB_API_KEY`; the AI assistant and payment flows are backed by the server.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Script | Purpose |
+|---|---|
+| `npm run dev` | Development server (Turbopack) |
+| `npm run build` | Production build |
+| `npm start` | Serve the production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript check |
+| `npm test` | Vitest unit/component tests |
 
-## Learn More
+## Routes
 
-To learn more about Next.js, take a look at the following resources:
+- `/` — public homepage (hero, features, process, CTA, contact)
+- `/login`, `/register` — authentication (guarded against signed-in users)
+- `/donations` — public pending requests with district/blood-group filters
+- `/donations/[id]` — authenticated request details, donate confirmation modal
+- `/donors` — donor search by blood group, district and upazila
+- `/dashboard` — protected overview with recent 3 requests
+- `/dashboard/requests`, `/new`, `/[id]/edit` — donor request CRUD, filters and pagination
+- `/dashboard/profile` — profile view/edit with ImageBB avatar upload
+- `/dashboard/funding` — funding statistics, history and Stripe/SSLCommerz checkout
+- `/dashboard/admin` — statistics and charts
+- `/dashboard/admin/users` — block/unblock, promote to volunteer/admin
+- `/dashboard/admin/requests`, `/dashboard/volunteer` — manage all requests and statuses
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Architecture
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `src/lib/api.ts` — generic client (`get/post/patch/delete`), `credentials: "include"`, JSON envelope unwrapping, `ApiRequestError`.
+- `src/services/*` — modular domain services (auth, users, donations, directory, admin, funding, chat, upload).
+- `src/contexts/auth-context.tsx` — session restore via `getSession`, JWT via `issueToken`, loading state, `refresh()` and `signOut()`.
+- `src/components/auth/*` — forms, route guards, logout.
+- `src/components/dashboard/*` — role-aware sidebar, overview, profile.
+- `src/components/donations/*` — cards, filters, form, detail, donate modal.
+- `src/components/admin/*`, `funding/*`, `chat/*`, `directory/*` — remaining feature UI.
+- `src/types/*` — API response and domain types; `src/constants/locations.ts` holds Bangladesh geography.
 
-## Deploy on Vercel
+## Testing & deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`npm test` runs Vitest with jsdom and Testing Library. For deployment, build with `npm run build` and serve with `npm start`; set `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_IMAGEBB_API_KEY` at build time. See [DEPLOYMENT.md](./DEPLOYMENT.md).
