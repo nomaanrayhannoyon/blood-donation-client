@@ -8,6 +8,7 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { AvatarUpload } from "@/components/shared/avatar-upload";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { Button } from "@/components/ui/button";
 import {
@@ -62,6 +63,8 @@ export function RegisterForm() {
     register,
     control,
     handleSubmit,
+    setValue,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
@@ -127,6 +130,14 @@ export function RegisterForm() {
               <Label htmlFor="email">Email</Label>
               <Input id="email" type="email" autoComplete="email" aria-invalid={!!errors.email} {...register("email")} />
               {errors.email ? <p className="text-sm text-destructive">{errors.email.message}</p> : null}
+            </div>
+
+            <div className="space-y-2 sm:col-span-2">
+              <Label>Avatar (optional)</Label>
+              <AvatarUpload
+                value={watch("avatar") ?? ""}
+                onChange={(url) => setValue("avatar", url, { shouldValidate: true })}
+              />
             </div>
 
             <div className="space-y-2 sm:col-span-2">

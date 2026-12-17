@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { AvatarUpload } from "@/components/shared/avatar-upload";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -79,6 +80,8 @@ export function ProfileCard() {
     register,
     handleSubmit,
     reset,
+    setValue,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<ProfileValues>({ resolver: zodResolver(profileSchema) });
 
@@ -223,6 +226,14 @@ export function ProfileCard() {
               <div className="space-y-2">
                 <Label htmlFor="profile-email">Email (read-only)</Label>
                 <Input id="profile-email" value={profile.email} readOnly disabled className="opacity-70" />
+              </div>
+
+              <div className="space-y-2 sm:col-span-2">
+                <Label>Avatar</Label>
+                <AvatarUpload
+                  value={watch("image") ?? ""}
+                  onChange={(url) => setValue("image", url, { shouldValidate: true })}
+                />
               </div>
 
               <div className="space-y-2 sm:col-span-2">
