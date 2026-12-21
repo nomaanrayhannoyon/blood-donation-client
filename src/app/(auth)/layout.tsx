@@ -5,7 +5,7 @@ export default function AuthLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <PublicOnlyRoute>
-      <main className="flex min-h-screen items-center justify-center bg-muted/40 px-4 py-12">
+      <main id="main-content" className="flex min-h-screen items-center justify-center bg-muted/40 px-4 py-12">
         {children}
       </main>
     </PublicOnlyRoute>

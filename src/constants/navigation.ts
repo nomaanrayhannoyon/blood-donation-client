@@ -5,28 +5,33 @@ import type { ContactDetail, FooterSection, NavItem } from "@/types/site";
 export const siteName = "VitalDrop";
 export const siteTagline = "Blood Donation Network";
 
+// Absolute paths keep links working from every route; homepage anchors are
+// expressed as "/#id" so they still resolve when the user is on a subpage.
 export const mainNav: NavItem[] = [
-  { label: "Home", href: "#home" },
-  { label: "About", href: "#about" },
-  { label: "How it works", href: "#how-it-works" },
-  { label: "Contact", href: "#contact" },
+  { label: "Home", href: "/" },
+  { label: "About", href: "/#about" },
+  { label: "How it works", href: "/#how-it-works" },
+  { label: "Find donors", href: "/donors" },
+  { label: "Requests", href: "/donations" },
+  { label: "Contact", href: "/#contact" },
 ];
 
 export const footerNav: FooterSection[] = [
   {
     title: "Explore",
     items: [
-      { label: "Home", href: "#home" },
-      { label: "Why donate", href: "#about" },
-      { label: "How it works", href: "#how-it-works" },
+      { label: "Home", href: "/" },
+      { label: "Featured requests", href: "/#about" },
+      { label: "How it works", href: "/#how-it-works" },
     ],
   },
   {
     title: "Get involved",
     items: [
-      { label: "Become a donor", href: "#contact" },
-      { label: "Request blood", href: "#contact" },
-      { label: "Host a drive", href: "#contact" },
+      { label: "Become a donor", href: "/register" },
+      { label: "Request blood", href: "/donations" },
+      { label: "Find donors", href: "/donors" },
+      { label: "Contact", href: "/#contact" },
     ],
   },
 ];

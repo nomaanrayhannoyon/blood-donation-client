@@ -7,14 +7,7 @@ import {
   Users,
 } from "lucide-react";
 
-import type { FeatureItem, StatItem, StepItem } from "@/types/site";
-
-export const heroStats: StatItem[] = [
-  { value: "12k+", label: "Registered donors" },
-  { value: "38k", label: "Lives impacted" },
-  { value: "140+", label: "Partner blood banks" },
-  { value: "24/7", label: "Urgent request support" },
-];
+import type { FeatureItem, StepItem } from "@/types/site";
 
 export const features: FeatureItem[] = [
   {
@@ -22,21 +15,21 @@ export const features: FeatureItem[] = [
     description:
       "Share your blood type and availability so local banks can reach you when a patient needs a match.",
     icon: HeartHandshake,
-    href: "#contact",
+    href: "/#contact",
   },
   {
     title: "Request blood",
     description:
       "Tell us what you need and we help connect your care team with verified donors nearby.",
     icon: Search,
-    href: "#contact",
+    href: "/#contact",
   },
   {
     title: "Host a blood drive",
     description:
       "Bring your workplace, school, or community together and turn a group into a lifesaving team.",
     icon: Building2,
-    href: "#contact",
+    href: "/#contact",
   },
 ];
 

@@ -1,72 +1,98 @@
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+"use client";
 
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+import { DonationCard } from "@/components/donations/donation-card";
+import { EmptyState } from "@/components/shared/empty-state";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { features, urgentBloodTypes } from "@/constants/home";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { urgentBloodTypes } from "@/constants/home";
+import { ApiRequestError } from "@/lib/api";
+import { donationService } from "@/services/donation.service";
+import type { DonationRequest } from "@/types/donation";
 
 export function FeaturedSection() {
+  const [requests, setRequests] = useState<DonationRequest[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    donationService
+      .listPublic({ page: 1, limit: 3 })
+      .then((data) => {
+        if (active) {
+          setRequests(data.items);
+          setError(null);
+        }
+      })
+      .catch((cause) => {
+        if (active) {
+          setRequests([]);
+          setError(
+            cause instanceof ApiRequestError ? cause.message : "Could not load requests"
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <section id="about" className="container-page py-16 lg:py-24">
       <SectionHeading
-        eyebrow="Ways to help"
-        title="Choose how you want to make an impact"
-        description="Whether you give blood, ask for help, or bring your community together, there is a place for you here."
+        eyebrow="Featured requests"
+        title="People who need your help right now"
+        description="These are real, open requests from the VitalDrop community. Find a match and give when you can."
         align="center"
       />
 
       <div className="mt-12 grid gap-6 md:grid-cols-3">
-        {features.map((feature) => {
-          const Icon = feature.icon;
-
-          return (
-            <Card
-              key={feature.title}
-              className="group gap-4 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-lg"
-            >
-              <div className="flex size-12 items-center justify-center rounded-xl bg-brand-soft text-brand">
-                <Icon className="size-6" aria-hidden="true" />
-              </div>
-              <CardHeader className="p-0">
-                <CardTitle className="text-xl">{feature.title}</CardTitle>
-              </CardHeader>
-              <CardContent className="p-0">
-                <p className="text-sm leading-6 text-muted-foreground">
-                  {feature.description}
-                </p>
-                <Link
-                  href={feature.href}
-                  className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand"
-                >
-                  Learn more
-                  <ArrowUpRight
-                    className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-              </CardContent>
-            </Card>
-          );
-        })}
+        {loading ? (
+          [0, 1, 2].map((key) => (
+            <Skeleton key={key} className="h-56 rounded-xl" />
+          ))
+        ) : error ? (
+          <p role="alert" className="md:col-span-3 text-sm text-destructive">{error}</p>
+        ) : requests.length === 0 ? (
+          <div className="md:col-span-3">
+            <EmptyState
+              title="No open requests"
+              description="Check back soon — new requests are posted every day."
+              action={<Button asChild><Link href="/donations">Browse all requests</Link></Button>}
+            />
+          </div>
+        ) : (
+          requests.map((request) => (
+            <DonationCard key={request.id} request={request}>
+              <Link
+                href={`/donations/${request.id}`}
+                className="text-sm font-semibold text-brand hover:underline"
+              >
+                View request →
+              </Link>
+            </DonationCard>
+          ))
+        )}
       </div>
 
       <div className="mt-10 flex flex-col gap-6 rounded-2xl border border-brand/20 bg-brand-soft/60 p-6 sm:flex-row sm:items-center sm:justify-between lg:p-8">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">
-            Currently needed
+            Commonly needed
           </p>
           <h3 className="mt-2 text-xl font-semibold">
-            Help keep every blood type in stock
+            Every blood type is needed regularly
           </h3>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Demand never stops. If one of these matches you, your next donation
-            could make all the difference.
+            If one of these matches you, your next donation could make all the difference.
           </p>
         </div>
         <div className="flex flex-wrap gap-2 sm:max-w-xs sm:justify-end">

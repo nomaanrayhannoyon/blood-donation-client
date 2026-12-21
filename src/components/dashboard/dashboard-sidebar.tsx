@@ -31,6 +31,10 @@ export function DashboardSidebar() {
   const visible = links.filter(
     (link) => !link.roles || (user && link.roles.includes(user.role))
   );
+  const isActive = (href: string) =>
+    href === "/dashboard"
+      ? pathname === href
+      : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <nav
@@ -44,9 +48,10 @@ export function DashboardSidebar() {
         <Link
           key={link.href}
           href={link.href}
+          aria-current={isActive(link.href) ? "page" : undefined}
           className={cn(
-            "shrink-0 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-brand-soft hover:text-brand",
-            pathname === link.href && "bg-brand-soft text-brand"
+            "shrink-0 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-brand-soft hover:text-brand motion-reduce:transition-none",
+            isActive(link.href) && "bg-brand-soft text-brand"
           )}
         >
           {link.label}

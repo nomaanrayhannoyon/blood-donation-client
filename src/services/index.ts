@@ -5,6 +5,7 @@ export { contactService } from "./contact.service";
 export { donationService } from "./donation.service";
 export { directoryService } from "./directory.service";
 export { fundingService } from "./funding.service";
+export { siteService } from "./site.service";
 export { uploadService } from "./upload.service";
 export { userService } from "./user.service";
 export { volunteerService } from "./volunteer.service";

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { DonateDialog } from "@/components/donations/donate-dialog";
+import { RequestPdfButton } from "@/components/donations/request-pdf-button";
 import { StatusBadge } from "@/components/donations/status-badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -132,6 +133,7 @@ export function DonationDetail({ id }: { id: string }) {
                 <Button variant="outline" onClick={() => setStatus("canceled")} disabled={busy}>Cancel request</Button>
               </>
             ) : null}
+            <RequestPdfButton request={request} />
             <Button asChild variant="ghost"><Link href="/donations">Back</Link></Button>
           </div>
         </CardContent>

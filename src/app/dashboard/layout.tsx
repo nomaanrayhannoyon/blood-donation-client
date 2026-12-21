@@ -8,7 +8,7 @@ export default function DashboardLayout({
     <ProtectedRoute>
       <div className="flex min-h-screen flex-col md:flex-row">
         <DashboardSidebar />
-        <div className="min-w-0 flex-1 bg-muted/30 p-4 sm:p-8">{children}</div>
+        <div id="main-content" className="min-w-0 flex-1 bg-muted/30 p-4 sm:p-8">{children}</div>
       </div>
     </ProtectedRoute>
   );

@@ -111,7 +111,7 @@ export function DonorSearch() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {items.map((donor) => (
-            <Card key={donor.id} className="border-border/80">
+            <Card key={donor.id} className="border-border/80 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0">
               <CardHeader>
                 <CardTitle className="text-lg">{donor.name}</CardTitle>
                 <div className="flex flex-wrap gap-2">

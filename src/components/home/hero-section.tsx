@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import {
   ArrowRight,
@@ -7,11 +9,29 @@ import {
   HeartPulse,
   ShieldCheck,
 } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { heroStats } from "@/constants/home";
+import { siteService } from "@/services/site.service";
+import type { PublicStats } from "@/types/site";
 
 export function HeroSection() {
+  const [stats, setStats] = useState<PublicStats | null>(null);
+
+  useEffect(() => {
+    siteService.publicStats().then(setStats).catch(() => undefined);
+  }, []);
+
+  const values = [
+    { value: stats ? String(stats.donors) : "—", label: "Active donors" },
+    { value: stats ? String(stats.pendingRequests) : "—", label: "Open requests" },
+    {
+      value: stats ? `${stats.totalFunding} ${stats.currency}` : "—",
+      label: "Funds raised",
+    },
+    { value: stats ? String(stats.totalRequests) : "—", label: "Total requests" },
+  ];
+
   return (
     <section
       id="home"
@@ -42,13 +62,13 @@ export function HeroSection() {
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button asChild size="lg">
-              <Link href="#contact">
+              <Link href="/#contact">
                 Become a donor
                 <ArrowRight aria-hidden="true" />
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link href="#how-it-works">See how it works</Link>
+              <Link href="/#how-it-works">See how it works</Link>
             </Button>
           </div>
 
@@ -102,7 +122,7 @@ export function HeroSection() {
 
       <div className="container-page relative pb-14 lg:pb-18">
         <div className="grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 lg:grid-cols-4">
-          {heroStats.map((stat) => (
+          {values.map((stat) => (
             <div key={stat.label} className="bg-card px-6 py-6 text-center">
               <p className="font-heading text-3xl font-bold text-brand">
                 {stat.value}

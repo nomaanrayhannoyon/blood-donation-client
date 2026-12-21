@@ -19,7 +19,7 @@ export function DonationCard({
   children?: React.ReactNode;
 }) {
   return (
-    <Card className="h-full border-border/80">
+    <Card className="h-full border-border/80 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0">
       <CardHeader className="gap-2">
         <div className="flex items-start justify-between gap-2">
           <div>

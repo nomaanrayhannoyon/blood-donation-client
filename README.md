@@ -25,28 +25,29 @@ npm run dev      # http://localhost:3000
 
 ## Routes
 
-- `/` — public homepage (hero, features, process, CTA, contact)
+- `/` — public homepage with live aggregate stats, real featured requests, process, CTA and contact form
 - `/login`, `/register` — authentication (guarded against signed-in users)
 - `/donations` — public pending requests with district/blood-group filters
-- `/donations/[id]` — authenticated request details, donate confirmation modal
-- `/donors` — donor search by blood group, district and upazila
+- `/donations/[id]` — authenticated request details, donate confirmation modal, PDF download
+- `/donors` — public donor search by blood group, district and upazila
 - `/dashboard` — protected overview with recent 3 requests
 - `/dashboard/requests`, `/new`, `/[id]/edit` — donor request CRUD, filters and pagination
 - `/dashboard/profile` — profile view/edit with ImageBB avatar upload
 - `/dashboard/funding` — funding statistics, history and SSLCommerz checkout
-- `/dashboard/admin` — statistics and charts
+- `/dashboard/admin` — statistics, daily/weekly/monthly donation charts
+- `/dashboard/volunteer` — donor/funding/request statistics and request status management
 - `/dashboard/admin/users` — block/unblock, promote to volunteer/admin
 - `/dashboard/admin/requests`, `/dashboard/volunteer` — manage all requests and statuses
 
 ## Architecture
 
 - `src/lib/api.ts` — generic client (`get/post/patch/delete`), `credentials: "include"`, JSON envelope unwrapping, `ApiRequestError`.
-- `src/services/*` — modular domain services (auth, users, donations, directory, admin, funding, chat, upload).
+- `src/services/*` — modular domain services (auth, users, donations, directory, admin, funding, chat, contact, site stats, volunteer, upload).
 - `src/contexts/auth-context.tsx` — session restore via `getSession`, JWT via `issueToken`, loading state, `refresh()` and `signOut()`.
 - `src/components/auth/*` — forms, route guards, logout.
 - `src/components/dashboard/*` — role-aware sidebar, overview, profile.
-- `src/components/donations/*` — cards, filters, form, detail, donate modal.
-- `src/components/admin/*`, `funding/*`, `chat/*`, `directory/*` — remaining feature UI.
+- `src/components/donations/*` — cards, filters, form, detail, donate modal, dependency-free PDF export.
+- `src/components/admin/*`, `volunteer/*`, `funding/*`, `chat/*`, `directory/*`, `home/*` — remaining feature UI.
 - `src/types/*` — API response and domain types; `src/constants/locations.ts` holds Bangladesh geography.
 
 ## Testing & deployment

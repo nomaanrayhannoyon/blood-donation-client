@@ -27,7 +27,7 @@ export function CtaSection() {
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Button asChild size="lg" variant="secondary" className="bg-white text-brand hover:bg-white/90">
-              <Link href="#contact">
+              <Link href="/#contact">
                 Become a donor
                 <ArrowRight aria-hidden="true" />
               </Link>
@@ -38,7 +38,7 @@ export function CtaSection() {
               variant="outline"
               className="border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white"
             >
-              <Link href="#how-it-works">Learn the process</Link>
+              <Link href="/#how-it-works">Learn the process</Link>
             </Button>
           </div>
         </div>

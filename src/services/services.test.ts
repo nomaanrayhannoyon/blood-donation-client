@@ -5,6 +5,7 @@ import { authService } from "./auth.service";
 import { contactService } from "./contact.service";
 import { donationService } from "./donation.service";
 import { fundingService } from "./funding.service";
+import { siteService } from "./site.service";
 import { volunteerService } from "./volunteer.service";
 
 process.env.NEXT_PUBLIC_API_URL = "http://localhost:5000/api";
@@ -84,6 +85,18 @@ describe("API services", () => {
     expect(JSON.parse(String(fetchMock.mock.calls[0][1].body))).toEqual({
       name: "Jane", email: "jane@example.com", subject: "Hello", message: "How can I donate?",
     });
+  });
+
+  it("public stats service calls the aggregate endpoint", async () => {
+    const fetchMock = vi.fn().mockImplementation(() => jsonResponse({
+      success: true,
+      data: { donors: 5, pendingRequests: 2, totalRequests: 9, totalFunding: 40, currency: "BDT" },
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const stats = await siteService.publicStats();
+    expect(stats.donors).toBe(5);
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:5000/api/stats");
   });
 
   it("volunteer and chart services call their protected endpoints", async () => {
