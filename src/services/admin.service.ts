@@ -3,6 +3,8 @@ import type {
   AdminStats,
   AdminUserQuery,
   AdminUsers,
+  ChartPeriod,
+  DonationChart,
   RequestStatusUpdate,
 } from "@/types/admin";
 import type { DonationRequestDetail } from "@/types/donation";
@@ -13,6 +15,8 @@ import type { UserRole, UserStatus } from "@/types/user";
 
 export const adminService = {
   stats: () => apiClient.get<AdminStats>("/admin/stats"),
+  charts: (period: ChartPeriod) =>
+    apiClient.get<DonationChart>("/admin/charts", { query: { period } }),
   users: (query?: AdminUserQuery) =>
     apiClient.get<AdminUsers>("/admin/users", { query }),
   setRole: (id: string, role: UserRole) =>

@@ -60,3 +60,22 @@ export type DonorSearchResult = Paginated<PublicDonor>;
 export interface RequestStatusUpdate {
   status: DonationStatus;
 }
+
+export interface VolunteerStats {
+  donors: number;
+  funding: number;
+  requests: number;
+  currency: string;
+}
+
+export type ChartPeriod = "daily" | "weekly" | "monthly";
+
+export interface DonationChartPoint {
+  label: string;
+  count: number;
+}
+
+export interface DonationChart {
+  period: ChartPeriod;
+  points: DonationChartPoint[];
+}

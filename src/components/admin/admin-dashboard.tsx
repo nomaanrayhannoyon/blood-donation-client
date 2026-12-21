@@ -7,6 +7,8 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Line,
+  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -14,14 +16,31 @@ import {
 } from "recharts";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiRequestError } from "@/lib/api";
 import { adminService } from "@/services/admin.service";
-import type { AdminStats } from "@/types/admin";
+import type { AdminStats, ChartPeriod, DonationChart } from "@/types/admin";
+
+const periods: { value: ChartPeriod; label: string }[] = [
+  { value: "daily", label: "Daily" },
+  { value: "weekly", label: "Weekly" },
+  { value: "monthly", label: "Monthly" },
+];
 
 export function AdminDashboard() {
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [period, setPeriod] = useState<ChartPeriod>("daily");
+  const [chart, setChart] = useState<DonationChart | null>(null);
+  const [chartLoading, setChartLoading] = useState(true);
+  const [chartError, setChartError] = useState<string | null>(null);
 
   useEffect(() => {
     adminService
@@ -34,6 +53,31 @@ export function AdminDashboard() {
         setError(cause instanceof ApiRequestError ? cause.message : "Could not load statistics")
       );
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    setChartLoading(true);
+    setChartError(null);
+    adminService
+      .charts(period)
+      .then((data) => {
+        if (active) setChart(data);
+      })
+      .catch((cause) => {
+        if (active) {
+          setChart(null);
+          setChartError(
+            cause instanceof ApiRequestError ? cause.message : "Could not load donation chart"
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setChartLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [period]);
 
   if (error) return <p role="alert" className="text-sm text-destructive">{error}</p>;
   if (!stats) return <Skeleton className="h-96 w-full rounded-xl" />;
@@ -69,6 +113,48 @@ export function AdminDashboard() {
               <Bar dataKey="value" fill="var(--brand)" />
             </BarChart>
           </ResponsiveContainer>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader className="flex flex-wrap items-center justify-between gap-3">
+          <CardTitle>Donation request trends</CardTitle>
+          <Select value={period} onValueChange={(value) => setPeriod(value as ChartPeriod)}>
+            <SelectTrigger className="w-36" aria-label="Chart period">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {periods.map((item) => (
+                <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </CardHeader>
+        <CardContent className="h-72">
+          {chartLoading ? (
+            <Skeleton className="h-full w-full rounded-xl" />
+          ) : chartError ? (
+            <p role="alert" className="text-sm text-destructive">{chartError}</p>
+          ) : !chart || chart.points.length === 0 ? (
+            <p className="flex h-full items-center justify-center text-sm text-muted-foreground">
+              No donation requests recorded yet.
+            </p>
+          ) : (
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={chart.points}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="label" />
+                <YAxis allowDecimals={false} />
+                <Tooltip />
+                <Line
+                  type="monotone"
+                  dataKey="count"
+                  stroke="var(--brand)"
+                  strokeWidth={2}
+                  dot={{ r: 3 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          )}
         </CardContent>
       </Card>
     </div>

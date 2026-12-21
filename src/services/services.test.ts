@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { adminService } from "./admin.service";
 import { authService } from "./auth.service";
+import { contactService } from "./contact.service";
 import { donationService } from "./donation.service";
 import { fundingService } from "./funding.service";
+import { volunteerService } from "./volunteer.service";
 
 process.env.NEXT_PUBLIC_API_URL = "http://localhost:5000/api";
 
@@ -66,6 +69,32 @@ describe("API services", () => {
 
     expect(result.url).toBe("https://checkout.test");
     expect(JSON.parse(String(fetchMock.mock.calls[0][1].body))).toEqual({ amount: 20, method: "sslcommerz" });
+  });
+
+  it("contact form posts the message to the public endpoint", async () => {
+    const fetchMock = vi.fn().mockImplementation(() => jsonResponse({ success: true, data: { id: "c1", message: "Received" } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await contactService.submit({
+      name: "Jane", email: "jane@example.com", subject: "Hello", message: "How can I donate?",
+    });
+
+    expect(result.message).toBe("Received");
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:5000/api/contact");
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1].body))).toEqual({
+      name: "Jane", email: "jane@example.com", subject: "Hello", message: "How can I donate?",
+    });
+  });
+
+  it("volunteer and chart services call their protected endpoints", async () => {
+    const fetchMock = vi.fn().mockImplementation(() => jsonResponse({ success: true, data: { donors: 2, funding: 10, requests: 3, currency: "BDT" } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await volunteerService.stats();
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:5000/api/volunteer/stats");
+
+    await adminService.charts("weekly");
+    expect(fetchMock.mock.calls[1][0]).toBe("http://localhost:5000/api/admin/charts?period=weekly");
   });
 
   it("funding verification posts gateway field names", async () => {

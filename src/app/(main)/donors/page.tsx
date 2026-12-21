@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 
-import { ProtectedRoute } from "@/components/auth/protected-route";
 import { DonorSearch } from "@/components/directory/donor-search";
 
 export const metadata: Metadata = {
@@ -9,9 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function DonorsPage() {
-  return (
-    <ProtectedRoute>
-      <DonorSearch />
-    </ProtectedRoute>
-  );
+  return <DonorSearch />;
 }

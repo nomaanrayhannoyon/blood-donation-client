@@ -1,18 +1,66 @@
-import { HeartHandshake, Mail, Phone } from "lucide-react";
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader2, Mail, Phone, Send } from "lucide-react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
 import { SectionHeading } from "@/components/shared/section-heading";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { contactDetails } from "@/constants/navigation";
+import { ApiRequestError } from "@/lib/api";
+import { contactService } from "@/services/contact.service";
+
+const contactSchema = z.object({
+  name: z.string().trim().min(2, "Enter your name").max(100),
+  email: z.string().trim().email("Enter a valid email address"),
+  subject: z.string().trim().max(200).optional(),
+  message: z.string().trim().min(10, "Tell us a little more (at least 10 characters)").max(2000),
+});
+
+type ContactValues = z.infer<typeof contactSchema>;
 
 export function ContactSection() {
+  const [success, setSuccess] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<ContactValues>({
+    resolver: zodResolver(contactSchema),
+    defaultValues: { name: "", email: "", subject: "", message: "" },
+  });
+
+  async function onSubmit(values: ContactValues) {
+    setSuccess(null);
+    setServerError(null);
+    try {
+      const result = await contactService.submit(values);
+      setSuccess(result.message);
+      reset();
+    } catch (error) {
+      setServerError(
+        error instanceof ApiRequestError
+          ? error.message
+          : "Could not send your message. Please try again."
+      );
+    }
+  }
+
   return (
     <section id="contact" className="border-t border-border/70 bg-card">
-      <div className="container-page grid gap-12 py-16 lg:grid-cols-2 lg:items-center lg:py-24">
+      <div className="container-page grid gap-12 py-16 lg:grid-cols-2 lg:items-start lg:py-24">
         <div>
           <SectionHeading
             eyebrow="Contact"
             title="Let's save a life together"
-            description="Questions about donating, requesting blood, or hosting a drive? Our coordination team is ready to help you take the next step."
+            description="Questions about donating, requesting blood, or hosting a drive? Send us a message and our coordination team will help you take the next step."
           />
 
           <div className="mt-8 space-y-5">
@@ -34,9 +82,7 @@ export function ContactSection() {
                         {detail.value}
                       </a>
                     ) : (
-                      <p className="mt-0.5 text-sm text-muted-foreground">
-                        {detail.value}
-                      </p>
+                      <p className="mt-0.5 text-sm text-muted-foreground">{detail.value}</p>
                     )}
                   </div>
                 </div>
@@ -46,20 +92,60 @@ export function ContactSection() {
         </div>
 
         <div className="rounded-2xl border bg-background p-6 shadow-sm lg:p-8">
-          <div className="flex items-start gap-3">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <HeartHandshake className="size-5" aria-hidden="true" />
-            </span>
-            <div>
-              <h3 className="text-lg font-semibold">We&apos;re here to help</h3>
-              <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                Reach out and our team will guide you through your options.
-              </p>
-            </div>
-          </div>
+          <h3 className="text-lg font-semibold">Send us a message</h3>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">
+            Fill in the form and we&apos;ll get back to you as soon as we can.
+          </p>
 
-          <div className="mt-6 space-y-3">
-            <Button asChild className="w-full">
+          <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="contact-name">Your name</Label>
+                <Input id="contact-name" autoComplete="name" aria-invalid={!!errors.name} {...register("name")} />
+                {errors.name ? <p className="text-sm text-destructive">{errors.name.message}</p> : null}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="contact-email">Email</Label>
+                <Input id="contact-email" type="email" autoComplete="email" aria-invalid={!!errors.email} {...register("email")} />
+                {errors.email ? <p className="text-sm text-destructive">{errors.email.message}</p> : null}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="contact-subject">Subject (optional)</Label>
+              <Input id="contact-subject" aria-invalid={!!errors.subject} {...register("subject")} />
+              {errors.subject ? <p className="text-sm text-destructive">{errors.subject.message}</p> : null}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="contact-message">Message</Label>
+              <Textarea id="contact-message" rows={5} aria-invalid={!!errors.message} {...register("message")} />
+              {errors.message ? <p className="text-sm text-destructive">{errors.message.message}</p> : null}
+            </div>
+
+            {serverError ? (
+              <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                {serverError}
+              </p>
+            ) : null}
+            {success ? (
+              <p role="status" className="rounded-md bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700">
+                {success}
+              </p>
+            ) : null}
+
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+              {isSubmitting ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Send className="size-4" aria-hidden="true" />
+              )}
+              Send message
+            </Button>
+          </form>
+
+          <div className="mt-6 grid gap-2 border-t border-border pt-5 sm:grid-cols-2">
+            <Button asChild variant="outline" className="w-full">
               <a href="mailto:hello@vitaldrop.org">
                 <Mail aria-hidden="true" />
                 Email the team
@@ -72,11 +158,6 @@ export function ContactSection() {
               </a>
             </Button>
           </div>
-
-          <p className="mt-6 border-t border-border pt-5 text-xs leading-5 text-muted-foreground">
-            This is the public preview. Donor registration, blood requests, and
-            dashboards will arrive in a later phase.
-          </p>
         </div>
       </div>
     </section>
