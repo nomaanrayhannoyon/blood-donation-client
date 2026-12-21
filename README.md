@@ -10,7 +10,7 @@ cp .env.example .env.local
 npm run dev      # http://localhost:3000
 ```
 
-`NEXT_PUBLIC_API_URL` must point at the API including `/api` (default `http://localhost:5000/api`). Image upload uses `NEXT_PUBLIC_IMAGEBB_API_KEY`; the AI assistant and payment flows are backed by the server.
+`NEXT_PUBLIC_API_URL` must point at the API including `/api` (default `http://localhost:5000/api`). Image upload uses `NEXT_PUBLIC_IMAGEBB_API_KEY`; the AI assistant and SSLCommerz payment flows are backed by the server.
 
 ## Scripts
 
@@ -33,7 +33,7 @@ npm run dev      # http://localhost:3000
 - `/dashboard` — protected overview with recent 3 requests
 - `/dashboard/requests`, `/new`, `/[id]/edit` — donor request CRUD, filters and pagination
 - `/dashboard/profile` — profile view/edit with ImageBB avatar upload
-- `/dashboard/funding` — funding statistics, history and Stripe/SSLCommerz checkout
+- `/dashboard/funding` — funding statistics, history and SSLCommerz checkout
 - `/dashboard/admin` — statistics and charts
 - `/dashboard/admin/users` — block/unblock, promote to volunteer/admin
 - `/dashboard/admin/requests`, `/dashboard/volunteer` — manage all requests and statuses

@@ -1,4 +1,4 @@
-export type FundingMethod = "stripe" | "sslcommerz";
+export type FundingMethod = "sslcommerz";
 export type FundingStatus = "pending" | "completed" | "failed";
 
 export interface FundingRecord {
@@ -36,7 +36,10 @@ export interface CheckoutResult {
 }
 
 export interface VerifyInput {
-  method: FundingMethod;
-  reference: string;
-  transactionId?: string;
+  val_id: string;
+  tran_id: string;
+  amount?: number;
+  currency?: string;
+  status?: string;
+  verify_key?: string;
 }

@@ -8,13 +8,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   Table,
   TableBody,
   TableCell,
@@ -24,14 +17,13 @@ import {
 } from "@/components/ui/table";
 import { ApiRequestError } from "@/lib/api";
 import { fundingService } from "@/services/funding.service";
-import type { FundingMethod, FundingRecord, FundingStats } from "@/types/funding";
+import type { FundingRecord, FundingStats } from "@/types/funding";
 
 export function FundingPanel() {
   const [stats, setStats] = useState<FundingStats | null>(null);
   const [records, setRecords] = useState<FundingRecord[]>([]);
   const [page, setPage] = useState(1);
   const [amount, setAmount] = useState("10");
-  const [method, setMethod] = useState<FundingMethod>("stripe");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -51,16 +43,39 @@ export function FundingPanel() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get("status") !== "success") return;
-    const transactionId = params.get("transaction_id");
-    const reference = params.get("session_id") ?? params.get("val_id");
-    if (!transactionId || !reference) return;
-    const methodFromUrl: FundingMethod = params.get("session_id") ? "stripe" : "sslcommerz";
+    const status = params.get("status");
+    if (!status) return;
+    if (status !== "success") {
+      setError(`Payment ${status}. Please try again if it was not completed.`);
+      return;
+    }
+
+    const valId = params.get("val_id");
+    const tranId = params.get("tran_id") ?? params.get("transaction_id");
+    if (!valId || !tranId) {
+      setError("Payment return is missing verification details.");
+      return;
+    }
+
     setBusy(true);
     fundingService
-      .verify({ method: methodFromUrl, reference, transactionId })
-      .then(() => setNotice("Payment verified. Thank you for your support!"))
-      .catch((cause) => setError(cause instanceof ApiRequestError ? cause.message : "Could not verify payment"))
+      .verify({
+        val_id: valId,
+        tran_id: tranId,
+        verify_key: params.get("verify_key") ?? undefined,
+      })
+      .then(() => {
+        setNotice("Payment verified. Thank you for your support!");
+        return Promise.all([
+          fundingService.stats().then(setStats),
+          fundingService
+            .history({ page: 1, limit: 10 })
+            .then((data) => setRecords(data.items)),
+        ]);
+      })
+      .catch((cause) =>
+        setError(cause instanceof ApiRequestError ? cause.message : "Could not verify payment")
+      )
       .finally(() => setBusy(false));
   }, []);
 
@@ -68,8 +83,10 @@ export function FundingPanel() {
     setBusy(true);
     setError(null);
     try {
-      const value = Number(amount);
-      const result = await fundingService.checkout({ amount: value, method });
+      const result = await fundingService.checkout({
+        amount: Number(amount),
+        method: "sslcommerz",
+      });
       window.location.assign(result.url);
     } catch (cause) {
       setError(cause instanceof ApiRequestError ? cause.message : "Could not start checkout");
@@ -96,16 +113,12 @@ export function FundingPanel() {
         <CardHeader><CardTitle className="flex items-center gap-2"><DollarSign className="size-5 text-brand" />Give funds</CardTitle></CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-3 sm:items-end">
           <div className="space-y-2">
-            <Label htmlFor="amount">Amount</Label>
+            <Label htmlFor="amount">Amount (BDT)</Label>
             <Input id="amount" type="number" min="1" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} />
           </div>
-          <div className="space-y-2">
-            <Label>Payment method</Label>
-            <Select value={method} onValueChange={(value) => setMethod(value as FundingMethod)}>
-              <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
-              <SelectContent><SelectItem value="stripe">Stripe (card)</SelectItem><SelectItem value="sslcommerz">SSLCommerz</SelectItem></SelectContent>
-            </Select>
-          </div>
+          <p className="text-sm text-muted-foreground sm:col-span-1">
+            Payments are processed securely by SSLCommerz.
+          </p>
           <Button onClick={give} disabled={busy}>
             {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
             Continue to payment

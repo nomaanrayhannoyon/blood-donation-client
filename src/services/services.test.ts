@@ -62,9 +62,27 @@ describe("API services", () => {
     const fetchMock = vi.fn().mockImplementation(() => jsonResponse({ success: true, data: { url: "https://checkout.test", transactionId: "tx1" } }));
     vi.stubGlobal("fetch", fetchMock);
 
-    const result = await fundingService.checkout({ amount: 20, method: "stripe" });
+    const result = await fundingService.checkout({ amount: 20, method: "sslcommerz" });
 
     expect(result.url).toBe("https://checkout.test");
-    expect(JSON.parse(String(fetchMock.mock.calls[0][1].body))).toEqual({ amount: 20, method: "stripe" });
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1].body))).toEqual({ amount: 20, method: "sslcommerz" });
+  });
+
+  it("funding verification posts gateway field names", async () => {
+    const fetchMock = vi.fn().mockImplementation(() => jsonResponse({ success: true, data: { id: "1", status: "completed" } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await fundingService.verify({
+      val_id: "VAL-1",
+      tran_id: "TX-1",
+      verify_key: "signed",
+    });
+
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:5000/api/funding/verify");
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1].body))).toEqual({
+      val_id: "VAL-1",
+      tran_id: "TX-1",
+      verify_key: "signed",
+    });
   });
 });
