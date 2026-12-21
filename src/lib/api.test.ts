@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { apiClient, ApiRequestError, unwrapResponse } from "./api";
+import { apiClient, unwrapResponse } from "./api";
 
 process.env.NEXT_PUBLIC_API_URL = "http://localhost:5000/api";
 
@@ -62,9 +62,30 @@ describe("apiClient", () => {
     });
   });
 
-  it("treats network failures as ApiRequestError", async () => {
+  it("treats network failures as ApiRequestError with an actionable message", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
-    await expect(apiClient.get("/health")).rejects.toBeInstanceOf(ApiRequestError);
+    await expect(apiClient.get("/health")).rejects.toMatchObject({
+      name: "ApiRequestError",
+      status: 0,
+      message: expect.stringContaining("API server is running"),
+    });
+  });
+
+  it("does not mask a missing API URL as a network failure", async () => {
+    const configured = process.env.NEXT_PUBLIC_API_URL;
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    delete process.env.NEXT_PUBLIC_API_URL;
+    try {
+      await expect(apiClient.get("/users/donors")).rejects.toMatchObject({
+        name: "ApiRequestError",
+        status: 0,
+        message: expect.stringContaining("NEXT_PUBLIC_API_URL is not configured"),
+      });
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      process.env.NEXT_PUBLIC_API_URL = configured;
+    }
   });
 
   it("passes non-envelope responses through unchanged", () => {

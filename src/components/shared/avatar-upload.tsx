@@ -13,20 +13,25 @@ export function AvatarUpload({
   onChange,
 }: {
   value: string;
-  onChange: (url: string) => void;
+  onChange: (url: string | null) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function upload(file?: File) {
-    if (!file) return;
+    if (!file) {
+      onChange(null);
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
-      onChange(await uploadService.uploadAvatar(file));
+      const result = await uploadService.uploadAvatar(file);
+      onChange(result);
     } catch (cause) {
       setError(cause instanceof ApiRequestError ? cause.message : "Upload failed");
+      onChange(null);
     } finally {
       setBusy(false);
     }

@@ -12,6 +12,8 @@ npm run dev      # http://localhost:3000
 
 `NEXT_PUBLIC_API_URL` must point at the API including `/api` (default `http://localhost:5000/api`). Image upload uses `NEXT_PUBLIC_IMAGEBB_API_KEY`; the AI assistant and SSLCommerz payment flows are backed by the server.
 
+Start the API before the client. If the API is unreachable or `NEXT_PUBLIC_API_URL` is missing, requests fail with an explicit message instead of a generic "Network request failed". For local development the server's `CLIENT_URL` must match the client origin (default `http://localhost:3000`); otherwise CORS will block browser requests.
+
 ## Scripts
 
 | Script | Purpose |

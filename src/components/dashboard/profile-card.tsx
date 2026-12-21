@@ -232,7 +232,7 @@ export function ProfileCard() {
                 <Label>Avatar</Label>
                 <AvatarUpload
                   value={watch("image") ?? ""}
-                  onChange={(url) => setValue("image", url, { shouldValidate: true })}
+                  onChange={(url) => setValue("image", url ?? "", { shouldValidate: true })}
                 />
               </div>
 

@@ -1,10 +1,10 @@
 import { ApiRequestError } from "@/lib/api";
 
 export const uploadService = {
-  async uploadAvatar(file: File): Promise<string> {
+  async uploadAvatar(file: File): Promise<string | null> {
     const key = process.env.NEXT_PUBLIC_IMAGEBB_API_KEY;
     if (!key) {
-      throw new ApiRequestError(0, "Image upload is not configured");
+      return null;
     }
     if (!file.type.startsWith("image/")) {
       throw new ApiRequestError(0, "Please choose an image file");

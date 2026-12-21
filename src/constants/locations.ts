@@ -74,3 +74,11 @@ export const UPAZILAS_BY_DISTRICT: Record<string, string[]> = {
 export function upazilasFor(district: string): string[] {
   return UPAZILAS_BY_DISTRICT[district] ?? [];
 }
+
+export function isValidDistrict(district: string): boolean {
+  return (DISTRICTS as readonly string[]).includes(district);
+}
+
+export function isValidUpazilaForDistrict(upazila: string, district: string): boolean {
+  return upazilasFor(district).includes(upazila);
+}

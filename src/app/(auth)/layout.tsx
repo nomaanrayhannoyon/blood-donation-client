@@ -5,8 +5,13 @@ export default function AuthLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <PublicOnlyRoute>
-      <main id="main-content" className="flex min-h-screen items-center justify-center bg-muted/40 px-4 py-12">
-        {children}
+      <main
+        id="main-content"
+        className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-brand-soft/70 via-background to-mint/5 px-4 py-14 sm:px-6"
+      >
+        <div aria-hidden="true" className="pointer-events-none absolute -left-32 top-10 size-[30rem] rounded-full bg-brand/15 blur-3xl animate-glow" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 bottom-0 size-[28rem] rounded-full bg-mint/10 blur-3xl animate-glow [animation-delay:2s]" />
+        <div className="relative w-full max-w-2xl animate-rise">{children}</div>
       </main>
     </PublicOnlyRoute>
   );

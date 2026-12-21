@@ -16,8 +16,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Blood Donation",
-  description: "Blood donation platform connecting donors, recipients and blood banks.",
+  title: "VitalDrop | Blood Donation Network",
+  description: "VitalDrop connects donors, patients and blood banks so the right help reaches the right person.",
 };
 
 export default function RootLayout({

@@ -28,7 +28,10 @@ export class ApiRequestError extends Error {
 function getBaseUrl(): string {
   const configured = process.env.NEXT_PUBLIC_API_URL;
   if (!configured) {
-    throw new ApiRequestError(0, "NEXT_PUBLIC_API_URL is not configured");
+    throw new ApiRequestError(
+      0,
+      "NEXT_PUBLIC_API_URL is not configured. Copy .env.example to .env.local and restart the client."
+    );
   }
   return configured.replace(/\/+$/, "");
 }
@@ -102,17 +105,36 @@ async function request<T>(
     }
   }
 
+  // Build the URL outside the fetch try/catch so configuration errors (missing
+  // env var, invalid URL) are not misreported as network failures.
+  let url: string;
+  try {
+    url = buildUrl(path, options.query);
+  } catch (error) {
+    if (error instanceof ApiRequestError) throw error;
+    throw new ApiRequestError(
+      0,
+      `Invalid NEXT_PUBLIC_API_URL: ${error instanceof Error ? error.message : "unknown error"}`
+    );
+  }
+
   let response: Response;
   try {
-    response = await fetch(buildUrl(path, options.query), {
+    response = await fetch(url, {
       method,
       headers,
       credentials: "include",
       body: serializedBody,
       signal: options.signal,
     });
-  } catch {
-    throw new ApiRequestError(0, "Network request failed");
+  } catch (cause) {
+    if (cause instanceof Error && cause.name === "AbortError") {
+      throw new ApiRequestError(0, "Request cancelled");
+    }
+    throw new ApiRequestError(
+      0,
+      "Network request failed. Check NEXT_PUBLIC_API_URL and that the API server is running."
+    );
   }
 
   const payload = await readPayload(response);

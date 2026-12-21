@@ -27,14 +27,12 @@ export function SectionHeading({
         className
       )}
     >
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand">
-        {eyebrow}
-      </p>
-      <h2 className="mt-3 font-heading text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-tight">
+      <p className="eyebrow">{eyebrow}</p>
+      <h2 className="mt-4 font-heading text-3xl font-bold leading-tight tracking-[-0.035em] text-balance sm:text-4xl lg:text-[2.85rem] lg:leading-[1.12]">
         {title}
       </h2>
       {description ? (
-        <p className="mt-4 text-base leading-7 text-muted-foreground">
+        <p className="mt-5 text-base leading-8 text-muted-foreground">
           {description}
         </p>
       ) : null}

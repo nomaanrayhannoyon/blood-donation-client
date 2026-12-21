@@ -64,10 +64,10 @@ export function LoginForm() {
   }
 
   return (
-    <Card className="w-full max-w-md border-border/80 shadow-lg">
-      <CardHeader className="items-center gap-3 text-center">
+    <Card className="glass-panel mx-auto w-full max-w-md border-border/70 p-1 shadow-2xl">
+      <CardHeader className="items-center gap-4 text-center">
         <BrandLogo />
-        <CardTitle className="text-2xl">Welcome back</CardTitle>
+        <CardTitle className="text-3xl font-bold tracking-tight">Welcome back</CardTitle>
         <CardDescription>Sign in to continue your donation journey.</CardDescription>
       </CardHeader>
       <CardContent>
@@ -107,6 +107,13 @@ export function LoginForm() {
               {serverError}
             </p>
           ) : null}
+
+          <div className="space-y-2">
+            <Button type="button" onClick={() => router.push("/api/auth/google")} className="w-full flex items-center justify-center gap-2">
+              <img src="https://ssl.gstatic.com/identity/images/g-logo.svg" alt="Google" className="h-5 w-auto" />
+              Sign in with Google
+            </Button>
+          </div>
 
           <Button type="submit" className="w-full" disabled={isSubmitting}>
             {isSubmitting ? (

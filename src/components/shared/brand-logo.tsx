@@ -16,7 +16,7 @@ export function BrandLogo({ className, inverse = false }: BrandLogoProps) {
       aria-label={`${siteName} home`}
       className={cn("group inline-flex items-center gap-2.5", className)}
     >
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm transition-transform duration-300 group-hover:scale-105">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-brand-dark text-brand-foreground shadow-[0_8px_20px_-10px_var(--brand)] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 motion-reduce:transition-none">
         <Droplet className="size-5 fill-current" aria-hidden="true" />
       </span>
       <span className="flex flex-col leading-none">

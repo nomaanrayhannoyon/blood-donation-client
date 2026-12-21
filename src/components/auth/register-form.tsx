@@ -1,9 +1,10 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
+import { Loader2, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
@@ -28,6 +29,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { BLOOD_GROUPS } from "@/constants/user";
+import { DISTRICTS, upazilasFor } from "@/constants/locations";
 import { useAuth } from "@/contexts/auth-context";
 import { ApiRequestError } from "@/lib/api";
 import { authService } from "@/services/auth.service";
@@ -41,13 +43,18 @@ const registerSchema = z
       .trim()
       .url("Enter a valid image URL")
       .optional()
-      .or(z.literal("")),
+      .or(z.literal(""))
+      .nullable(),
     bloodGroup: z.enum(BLOOD_GROUPS),
     district: z.string().trim().min(2, "Enter your district"),
     upazila: z.string().trim().min(2, "Enter your upazila"),
     password: z.string().min(8, "Use at least 8 characters"),
     confirmPassword: z.string().min(8, "Use at least 8 characters"),
   })
+  .refine(
+    (values) => upazilasFor(values.district).includes(values.upazila) || values.upazila === "",
+    { path: ["upazila"], message: "Upazila does not belong to the selected district" }
+  )
   .refine((values) => values.password === values.confirmPassword, {
     path: ["confirmPassword"],
     message: "Passwords do not match",
@@ -59,6 +66,8 @@ export function RegisterForm() {
   const router = useRouter();
   const { refresh } = useAuth();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
   const {
     register,
     control,
@@ -80,6 +89,20 @@ export function RegisterForm() {
     },
   });
 
+  const district = watch("district");
+  const upazila = watch("upazila");
+
+  useEffect(() => {
+    // When district changes, reset upazila to prevent invalid state
+    // (upazila must belong to the newly selected district)
+    if (district !== "" && upazila !== "") {
+      const validUpazilas = upazilasFor(district);
+      if (!validUpazilas.includes(upazila)) {
+        setValue("upazila", "");
+      }
+    }
+  }, [district, upazila, setValue]);
+
   async function onSubmit(values: RegisterValues) {
     setServerError(null);
     try {
@@ -87,18 +110,15 @@ export function RegisterForm() {
         name: values.name,
         email: values.email,
         password: values.password,
-        image: values.avatar || null,
+        image: values.avatar,
         bloodGroup: values.bloodGroup,
         district: values.district,
         upazila: values.upazila,
       });
-      const user = await refresh();
-      if (!user) {
-        setServerError("Account created, but the session could not be restored.");
-        return;
-      }
-      router.push("/dashboard");
-      router.refresh();
+      // Registration successful: show popup and redirect to Sign In
+      // Do NOT auto-login (autoSignIn: false in auth config)
+      setSuccess("Registration successful! Please sign in.");
+      router.push("/login");
     } catch (error) {
       setServerError(
         error instanceof ApiRequestError
@@ -109,10 +129,10 @@ export function RegisterForm() {
   }
 
   return (
-    <Card className="w-full max-w-xl border-border/80 shadow-lg">
-      <CardHeader className="items-center gap-3 text-center">
+    <Card className="glass-panel mx-auto w-full max-w-xl border-border/70 p-1 shadow-2xl">
+      <CardHeader className="items-center gap-4 text-center">
         <BrandLogo />
-        <CardTitle className="text-2xl">Create your account</CardTitle>
+        <CardTitle className="text-3xl font-bold tracking-tight">Create your account</CardTitle>
         <CardDescription>
           Join the network and start making a difference.
         </CardDescription>
@@ -171,19 +191,71 @@ export function RegisterForm() {
 
             <div className="space-y-2">
               <Label htmlFor="district">District</Label>
-              <Input id="district" aria-invalid={!!errors.district} {...register("district")} />
+              <Controller
+                control={control}
+                name="district"
+                render={({ field }) => (
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger id="district" className="w-full">
+                      <SelectValue placeholder="Select district" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All districts</SelectItem>
+                      {DISTRICTS.map((item) => (
+                        <SelectItem key={item} value={item}>{item}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
               {errors.district ? <p className="text-sm text-destructive">{errors.district.message}</p> : null}
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="upazila">Upazila</Label>
-              <Input id="upazila" aria-invalid={!!errors.upazila} {...register("upazila")} />
+              <Controller
+                control={control}
+                name="upazila"
+                render={({ field }) => (
+                  <Select
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    disabled={district === ""}
+                  >
+                    <SelectTrigger id="upazila" className="w-full">
+                      <SelectValue placeholder="Select upazila" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All upazilas</SelectItem>
+                      {upazilasFor(district).map((item) => (
+                        <SelectItem key={item} value={item}>{item}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
               {errors.upazila ? <p className="text-sm text-destructive">{errors.upazila.message}</p> : null}
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" autoComplete="new-password" aria-invalid={!!errors.password} {...register("password")} />
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
+                  aria-invalid={!!errors.password}
+                  {...register("password")}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md hover:bg-brand/5 focus:outline-none focus:ring-2 focus:ring-brand/20"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
+              </div>
               {errors.password ? <p className="text-sm text-destructive">{errors.password.message}</p> : null}
             </div>
 
@@ -192,11 +264,23 @@ export function RegisterForm() {
               <Input id="confirmPassword" type="password" autoComplete="new-password" aria-invalid={!!errors.confirmPassword} {...register("confirmPassword")} />
               {errors.confirmPassword ? <p className="text-sm text-destructive">{errors.confirmPassword.message}</p> : null}
             </div>
+
+            <div className="space-y-2">
+              <Button type="button" onClick={() => router.push("/api/auth/google")} className="w-full flex items-center justify-center gap-2">
+                <img src="https://ssl.gstatic.com/identity/images/g-logo.svg" alt="Google" className="h-5 w-auto" />
+                Sign in with Google
+              </Button>
+            </div>
           </div>
 
           {serverError ? (
             <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
               {serverError}
+            </p>
+          ) : null}
+          {success ? (
+            <p role="alert" className="rounded-md bg-brand/10 px-3 py-2 text-sm text-brand">
+              {success}
             </p>
           ) : null}
 

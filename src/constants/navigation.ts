@@ -9,11 +9,8 @@ export const siteTagline = "Blood Donation Network";
 // expressed as "/#id" so they still resolve when the user is on a subpage.
 export const mainNav: NavItem[] = [
   { label: "Home", href: "/" },
-  { label: "About", href: "/#about" },
-  { label: "How it works", href: "/#how-it-works" },
-  { label: "Find donors", href: "/donors" },
-  { label: "Requests", href: "/donations" },
-  { label: "Contact", href: "/#contact" },
+  { label: "Donation Requests", href: "/donations" },
+  { label: "Find a Donor", href: "/donors" },
 ];
 
 export const footerNav: FooterSection[] = [

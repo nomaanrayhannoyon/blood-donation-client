@@ -58,13 +58,18 @@ export function DonorSearch() {
   const pages = Math.max(1, Math.ceil(total / (query.limit ?? 9)));
 
   return (
-    <div className="container-page space-y-8 py-12">
-      <div>
-        <h1 className="font-heading text-3xl font-bold">Find donors</h1>
-        <p className="mt-2 text-muted-foreground">Search verified donors by blood group and location.</p>
+    <div className="container-page space-y-10 py-14 lg:py-20">
+      <div className="animate-rise">
+        <p className="eyebrow">Donor directory</p>
+        <h1 className="mt-4 font-heading text-4xl font-bold tracking-[-0.035em] sm:text-5xl">
+          Find a <span className="gradient-text">donor</span> near you
+        </h1>
+        <p className="mt-4 max-w-2xl text-base leading-8 text-muted-foreground">
+          Search verified donors by blood group and location, then reach out directly when it matters most.
+        </p>
       </div>
 
-      <div className="grid gap-4 rounded-xl border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
+      <div className="glass-panel grid gap-4 rounded-3xl p-6 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
         <div className="space-y-2">
           <Label>Blood group</Label>
           <Select value={bloodGroup} onValueChange={setBloodGroup}>
@@ -110,8 +115,8 @@ export function DonorSearch() {
         <EmptyState title="No donors found" description="Try a different blood group or location." />
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {items.map((donor) => (
-            <Card key={donor.id} className="border-border/80 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+          {items.map((donor, index) => (
+            <Card key={donor.id} className="animate-rise border-border/70 transition-all duration-200 hover:-translate-y-1 hover:border-brand/40 hover:shadow-xl motion-reduce:transition-none motion-reduce:hover:translate-y-0" style={{ animationDelay: `${index * 70}ms` }}>
               <CardHeader>
                 <CardTitle className="text-lg">{donor.name}</CardTitle>
                 <div className="flex flex-wrap gap-2">

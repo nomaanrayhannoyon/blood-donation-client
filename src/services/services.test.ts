@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { adminService } from "./admin.service";
 import { authService } from "./auth.service";
 import { contactService } from "./contact.service";
+import { directoryService } from "./directory.service";
 import { donationService } from "./donation.service";
 import { fundingService } from "./funding.service";
 import { siteService } from "./site.service";
@@ -70,6 +71,26 @@ describe("API services", () => {
 
     expect(result.url).toBe("https://checkout.test");
     expect(JSON.parse(String(fetchMock.mock.calls[0][1].body))).toEqual({ amount: 20, method: "sslcommerz" });
+  });
+
+  it("donor search sends blood group, district and upazila filters", async () => {
+    const fetchMock = vi.fn().mockImplementation(() => jsonResponse({
+      success: true,
+      data: { items: [], total: 0, page: 1, limit: 9 },
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await directoryService.searchDonors({
+      page: 1,
+      limit: 9,
+      bloodGroup: "O+",
+      district: "Dhaka",
+      upazila: "Dhamrai",
+    });
+
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      "http://localhost:5000/api/users/donors?page=1&limit=9&bloodGroup=O%2B&district=Dhaka&upazila=Dhamrai"
+    );
   });
 
   it("contact form posts the message to the public endpoint", async () => {

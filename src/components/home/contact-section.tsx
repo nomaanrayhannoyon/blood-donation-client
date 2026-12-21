@@ -54,8 +54,8 @@ export function ContactSection() {
   }
 
   return (
-    <section id="contact" className="border-t border-border/70 bg-card">
-      <div className="container-page grid gap-12 py-16 lg:grid-cols-2 lg:items-start lg:py-24">
+    <section id="contact" className="border-t border-border/60 bg-gradient-to-b from-card/70 to-background">
+      <div className="container-page grid gap-14 py-20 lg:grid-cols-2 lg:items-start lg:py-28">
         <div>
           <SectionHeading
             eyebrow="Contact"
@@ -91,7 +91,7 @@ export function ContactSection() {
           </div>
         </div>
 
-        <div className="rounded-2xl border bg-background p-6 shadow-sm lg:p-8">
+        <div className="glass-panel animate-rise rounded-3xl p-7 lg:p-9">
           <h3 className="text-lg font-semibold">Send us a message</h3>
           <p className="mt-1 text-sm leading-6 text-muted-foreground">
             Fill in the form and we&apos;ll get back to you as soon as we can.

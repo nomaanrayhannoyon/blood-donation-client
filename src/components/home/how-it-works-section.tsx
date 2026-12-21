@@ -5,9 +5,10 @@ export function HowItWorksSection() {
   return (
     <section
       id="how-it-works"
-      className="border-y border-border/70 bg-muted/40"
+      className="relative overflow-hidden border-y border-border/60 bg-muted/40 py-20 lg:py-28"
     >
-      <div className="container-page py-16 lg:py-24">
+      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 size-[26rem] -translate-x-1/2 rounded-full bg-brand/5 blur-3xl" />
+      <div className="container-page relative">
         <SectionHeading
           eyebrow="How it works"
           title="From willing to life-saving in three steps"
@@ -15,28 +16,27 @@ export function HowItWorksSection() {
           align="center"
         />
 
-        <div className="relative mt-14">
+        <div className="relative mt-16">
           <div
             aria-hidden="true"
-            className="absolute left-0 right-0 top-6 hidden h-px bg-gradient-to-r from-transparent via-brand/40 to-transparent md:block"
+            className="absolute left-0 right-0 top-7 hidden h-px bg-gradient-to-r from-transparent via-brand/40 to-transparent md:block"
           />
-          <ol className="relative grid gap-10 md:grid-cols-3">
+          <ol className="relative grid gap-8 md:grid-cols-3">
             {steps.map((step, index) => {
               const Icon = step.icon;
 
               return (
                 <li
                   key={step.title}
-                  className="flex flex-col items-center text-center"
+                  className="glass-panel flex flex-col items-center rounded-3xl px-6 py-9 text-center animate-rise"
+                  style={{ animationDelay: `${index * 110}ms` }}
                 >
-                  <div className="relative z-10 flex size-12 items-center justify-center rounded-full border-4 border-muted bg-primary text-primary-foreground shadow-sm">
-                    <Icon className="size-5" aria-hidden="true" />
+                  <div className="relative z-10 flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand to-brand-dark text-brand-foreground shadow-lg">
+                    <Icon className="size-6" aria-hidden="true" />
                   </div>
-                  <span className="mt-4 text-xs font-bold uppercase tracking-[0.2em] text-brand">
-                    Step {index + 1}
-                  </span>
-                  <h3 className="mt-2 text-lg font-semibold">{step.title}</h3>
-                  <p className="mt-2 max-w-xs text-sm leading-6 text-muted-foreground">
+                  <span className="eyebrow mt-6">Step {index + 1}</span>
+                  <h3 className="mt-3 text-xl font-bold tracking-tight">{step.title}</h3>
+                  <p className="mt-3 max-w-xs text-sm leading-7 text-muted-foreground">
                     {step.description}
                   </p>
                 </li>

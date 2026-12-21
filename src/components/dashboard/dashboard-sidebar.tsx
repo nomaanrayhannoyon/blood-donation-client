@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { LogoutButton } from "@/components/auth/logout-button";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { useAuth } from "@/contexts/auth-context";
 import { cn } from "@/lib/utils";
 import type { UserRole } from "@/types/user";
@@ -39,19 +40,20 @@ export function DashboardSidebar() {
   return (
     <nav
       aria-label="Dashboard navigation"
-      className="flex gap-1 overflow-x-auto border-b border-border bg-card p-2 md:min-h-screen md:w-56 md:shrink-0 md:flex-col md:border-b-0 md:border-r md:p-4"
+      className="flex gap-1 overflow-x-auto border-b border-border/60 bg-sidebar/85 p-2 backdrop-blur-xl md:min-h-screen md:w-64 md:shrink-0 md:flex-col md:border-b-0 md:border-r md:p-5"
     >
-      <p className="hidden px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground md:block">
-        Dashboard
-      </p>
+      <div className="hidden px-2 pb-6 pt-1 md:block">
+        <BrandLogo />
+        <p className="eyebrow mt-6">Dashboard</p>
+      </div>
       {visible.map((link) => (
         <Link
           key={link.href}
           href={link.href}
           aria-current={isActive(link.href) ? "page" : undefined}
           className={cn(
-            "shrink-0 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-brand-soft hover:text-brand motion-reduce:transition-none",
-            isActive(link.href) && "bg-brand-soft text-brand"
+            "shrink-0 rounded-xl px-4 py-2.5 text-sm font-semibold text-muted-foreground transition-all hover:bg-brand-soft hover:text-brand-dark motion-reduce:transition-none",
+            isActive(link.href) && "bg-brand text-brand-foreground shadow-[0_8px_20px_-10px_var(--brand)] hover:bg-brand hover:text-brand-foreground"
           )}
         >
           {link.label}

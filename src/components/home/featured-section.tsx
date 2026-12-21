@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { DonationCard } from "@/components/donations/donation-card";
@@ -46,7 +47,7 @@ export function FeaturedSection() {
   }, []);
 
   return (
-    <section id="about" className="container-page py-16 lg:py-24">
+    <section id="about" className="container-page py-20 lg:py-28">
       <SectionHeading
         eyebrow="Featured requests"
         title="People who need your help right now"
@@ -70,25 +71,29 @@ export function FeaturedSection() {
             />
           </div>
         ) : (
-          requests.map((request) => (
-            <DonationCard key={request.id} request={request}>
-              <Link
-                href={`/donations/${request.id}`}
-                className="text-sm font-semibold text-brand hover:underline"
-              >
-                View request →
-              </Link>
-            </DonationCard>
+          requests.map((request, index) => (
+            <div
+              key={request.id}
+              className="h-full animate-rise"
+              style={{ animationDelay: `${index * 90}ms` }}
+            >
+              <DonationCard request={request}>
+                <Link
+                  href={`/donations/${request.id}`}
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-brand hover:gap-2 hover:text-brand-dark motion-reduce:transition-none"
+                >
+                  View request <ArrowUpRight className="size-4" aria-hidden="true" />
+                </Link>
+              </DonationCard>
+            </div>
           ))
         )}
       </div>
 
-      <div className="mt-10 flex flex-col gap-6 rounded-2xl border border-brand/20 bg-brand-soft/60 p-6 sm:flex-row sm:items-center sm:justify-between lg:p-8">
+      <div className="glass-panel mt-12 flex flex-col gap-7 rounded-3xl border-brand/20 bg-gradient-to-br from-brand-soft/80 via-background to-mint/5 p-7 sm:flex-row sm:items-center sm:justify-between lg:p-9">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">
-            Commonly needed
-          </p>
-          <h3 className="mt-2 text-xl font-semibold">
+          <p className="eyebrow">Commonly needed</p>
+          <h3 className="mt-3 text-2xl font-bold tracking-tight">
             Every blood type is needed regularly
           </h3>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
