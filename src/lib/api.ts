@@ -25,6 +25,25 @@ export class ApiRequestError extends Error {
   }
 }
 
+function normalizeBaseUrl(configured: string): string {
+  const url = new URL(configured);
+  const path = url.pathname.replace(/\/+$/, "");
+
+  // The API mounts every endpoint under /api. Normalise common local/deploy
+  // mistakes instead of letting the browser receive a confusing 404.
+  if (!path || path === "/") {
+    url.pathname = "/api";
+  } else if (path.endsWith("/api/api")) {
+    url.pathname = path.replace(/\/api\/api$/, "/api");
+  } else {
+    url.pathname = path;
+  }
+
+  url.search = "";
+  url.hash = "";
+  return url.toString().replace(/\/+$/, "");
+}
+
 function getBaseUrl(): string {
   const configured = process.env.NEXT_PUBLIC_API_URL;
   if (!configured) {
@@ -33,7 +52,7 @@ function getBaseUrl(): string {
       "NEXT_PUBLIC_API_URL is not configured. Copy .env.example to .env.local and restart the client."
     );
   }
-  return configured.replace(/\/+$/, "");
+  return normalizeBaseUrl(configured);
 }
 
 function buildUrl(path: string, query?: QueryParams): string {
