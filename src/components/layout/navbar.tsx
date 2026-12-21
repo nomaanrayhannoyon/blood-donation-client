@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { ArrowRight, Menu, X } from "lucide-react";
 
 import { BrandLogo } from "@/components/shared/brand-logo";
@@ -14,6 +15,7 @@ import { cn } from "@/lib/utils";
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
   const { user, signOut } = useAuth();
 
   useEffect(() => {
@@ -23,8 +25,7 @@ export function Navbar() {
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
-  return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/75 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60">
+  return (    <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/75 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60">
       <nav
         aria-label="Main navigation"
         className="container-page grid h-18 grid-cols-[1fr_auto_1fr] items-center gap-4"
@@ -52,7 +53,6 @@ export function Navbar() {
             <>
               <Button asChild variant="ghost" size="sm" onClick={() => {
                 signOut().then(() => {
-                  const router = useRouter();
                   router.push("/login");
                   router.refresh();
                 });
