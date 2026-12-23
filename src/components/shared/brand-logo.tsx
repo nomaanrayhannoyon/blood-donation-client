@@ -23,7 +23,7 @@ export function BrandLogo({ className, inverse = false }: BrandLogoProps) {
         <span
           className={cn(
             "text-base font-bold tracking-tight",
-            inverse ? "text-background" : "text-foreground"
+            inverse ? "text-foreground" : "text-foreground"
           )}
         >
           {siteName}
@@ -31,7 +31,7 @@ export function BrandLogo({ className, inverse = false }: BrandLogoProps) {
         <span
           className={cn(
             "mt-1 text-[10px] font-medium uppercase tracking-[0.18em]",
-            inverse ? "text-background/60" : "text-muted-foreground"
+            inverse ? "text-muted-foreground" : "text-muted-foreground"
           )}
         >
           {siteTagline}

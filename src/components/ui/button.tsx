@@ -9,16 +9,16 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-brand text-brand-foreground shadow-[0_10px_28px_-12px_var(--brand)] hover:bg-brand-dark hover:shadow-[0_14px_32px_-12px_var(--brand)]",
+          "bg-brand text-brand-foreground shadow-[0_10px_28px_-12px_var(--brand)] hover:bg-orange-hover hover:shadow-[0_14px_32px_-12px_var(--brand)]",
         destructive:
-          "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40",
+          "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20",
         outline:
-          "border border-border/80 bg-surface/80 text-foreground shadow-sm backdrop-blur hover:border-brand/40 hover:bg-brand-soft hover:text-brand-dark dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+          "border border-border bg-elevated/70 text-foreground shadow-sm hover:border-brand/60 hover:bg-brand-soft hover:text-orange-hover",
         secondary:
-          "bg-brand-soft text-brand-dark hover:bg-brand-soft/70 dark:text-brand",
+          "bg-elevated text-foreground hover:bg-border",
         ghost:
-          "hover:bg-brand-soft hover:text-brand-dark dark:hover:bg-brand-soft/60 dark:hover:text-brand",
-        link: "text-brand underline-offset-4 hover:text-brand-dark hover:underline",
+          "hover:bg-brand-soft hover:text-orange-hover",
+        link: "text-brand underline-offset-4 hover:text-orange-hover hover:underline",
       },
       size: {
         default: "h-10 px-5 has-[>svg]:px-4",

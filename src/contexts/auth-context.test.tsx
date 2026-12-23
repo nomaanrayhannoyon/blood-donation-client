@@ -6,6 +6,7 @@ const { replaceMock } = vi.hoisted(() => ({ replaceMock: vi.fn() }));
 vi.mock("@/services/auth.service", () => ({
   authService: {
     getSession: vi.fn(),
+    getMe: vi.fn(),
     issueToken: vi.fn(),
     signOut: vi.fn(),
   },
@@ -40,6 +41,7 @@ function CurrentUser() {
 describe("session persistence and route protection", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(authService.getMe).mockResolvedValue(session.user as NonNullable<typeof session.user>);
     vi.mocked(authService.issueToken).mockResolvedValue({
       token: "jwt",
       tokenType: "Bearer",
@@ -65,6 +67,27 @@ describe("session persistence and route protection", () => {
     );
     expect(await screen.findByText("Donor One")).toBeInTheDocument();
     expect(authService.getSession).toHaveBeenCalledTimes(2);
+  });
+
+  it("uses the DB-backed role even when the cached session role is stale", async () => {
+    vi.mocked(authService.getSession).mockResolvedValue(session);
+    vi.mocked(authService.getMe).mockResolvedValue({
+      ...(session.user as NonNullable<typeof session.user>),
+      role: "admin",
+    });
+
+    function RoleView() {
+      const { user } = useAuth();
+      return <div>ROLE={user?.role}</div>;
+    }
+
+    render(
+      <AuthProvider>
+        <RoleView />
+      </AuthProvider>
+    );
+
+    expect(await screen.findByText("ROLE=admin")).toBeInTheDocument();
   });
 
   it("redirects unauthenticated users away from protected routes", async () => {

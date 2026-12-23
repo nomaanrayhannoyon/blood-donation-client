@@ -41,7 +41,10 @@ export function ContactSection() {
     setSuccess(null);
     setServerError(null);
     try {
-      const result = await contactService.submit(values);
+      const result = await contactService.submit({
+        ...values,
+        subject: values.subject?.trim() || undefined,
+      });
       setSuccess(result.message);
       reset();
     } catch (error) {
@@ -129,7 +132,7 @@ export function ContactSection() {
               </p>
             ) : null}
             {success ? (
-              <p role="status" className="rounded-md bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700">
+              <p role="status" className="rounded-xl border border-brand/30 bg-brand-soft px-3 py-2 text-sm text-orange-hover">
                 {success}
               </p>
             ) : null}

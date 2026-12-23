@@ -7,15 +7,10 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { Navbar } from "./navbar";
-import { AuthProvider, useAuth } from "@/contexts/auth-context";
+import { AuthProvider } from "@/contexts/auth-context";
 
 describe("Navbar", () => {
   it("shows only the required navigation and auth actions (unauthenticated)", () => {
-    const { replace } = vi.hoisted(() => ({ replace: vi.fn() }));
-    vi.mock("next/navigation", () => ({
-      usePathname: () => "/",
-      useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
-    }));
 
     render(
       <AuthProvider>

@@ -1,5 +1,7 @@
 import { ProtectedRoute } from "@/components/auth/protected-route";
 import { DashboardSidebar } from "@/components/dashboard/dashboard-sidebar";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { UserProfileMenu } from "@/components/shared/user-profile-menu";
 
 export default function DashboardLayout({
   children,
@@ -8,7 +10,13 @@ export default function DashboardLayout({
     <ProtectedRoute>
       <div className="flex min-h-screen flex-col bg-gradient-to-br from-background via-background to-brand-soft/40 md:flex-row">
         <DashboardSidebar />
-        <div id="main-content" className="min-w-0 flex-1 p-5 sm:p-8 lg:p-10">{children}</div>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="sticky top-0 z-30 flex h-16 items-center justify-end gap-2 border-b border-border/60 bg-background/80 px-4 backdrop-blur-xl sm:px-8">
+            <ThemeToggle />
+            <UserProfileMenu />
+          </header>
+          <main id="main-content" className="flex-1 p-4 sm:p-8">{children}</main>
+        </div>
       </div>
     </ProtectedRoute>
   );

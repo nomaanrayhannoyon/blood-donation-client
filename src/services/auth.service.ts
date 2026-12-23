@@ -1,6 +1,7 @@
 import { apiClient } from "@/lib/api";
 import type {
   AuthSession,
+  SessionUser,
   SignInInput,
   SignUpInput,
   TokenResponse,
@@ -13,5 +14,7 @@ export const authService = {
     apiClient.post<AuthSession>("/auth/sign-in/email", input),
   signOut: () => apiClient.post<{ success: true }>("/auth/sign-out"),
   getSession: () => apiClient.get<AuthSession>("/auth/get-session"),
+  /** Fresh DB-backed user (bypasses Better Auth's short-lived cookie cache). */
+  getMe: () => apiClient.get<SessionUser>("/users/me"),
   issueToken: () => apiClient.post<TokenResponse>("/auth/token"),
 };

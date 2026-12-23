@@ -6,7 +6,6 @@ import { contactService } from "./contact.service";
 import { directoryService } from "./directory.service";
 import { donationService } from "./donation.service";
 import { fundingService } from "./funding.service";
-import { siteService } from "./site.service";
 import { volunteerService } from "./volunteer.service";
 
 process.env.NEXT_PUBLIC_API_URL = "http://localhost:5000/api";
@@ -108,27 +107,22 @@ describe("API services", () => {
     });
   });
 
-  it("public stats service calls the aggregate endpoint", async () => {
-    const fetchMock = vi.fn().mockImplementation(() => jsonResponse({
-      success: true,
-      data: { donors: 5, pendingRequests: 2, totalRequests: 9, totalFunding: 40, currency: "BDT" },
-    }));
-    vi.stubGlobal("fetch", fetchMock);
-
-    const stats = await siteService.publicStats();
-    expect(stats.donors).toBe(5);
-    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:5000/api/stats");
-  });
-
-  it("volunteer and chart services call their protected endpoints", async () => {
+  it("volunteer stats service calls its protected endpoint", async () => {
     const fetchMock = vi.fn().mockImplementation(() => jsonResponse({ success: true, data: { donors: 2, funding: 10, requests: 3, currency: "BDT" } }));
     vi.stubGlobal("fetch", fetchMock);
 
     await volunteerService.stats();
     expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:5000/api/volunteer/stats");
+  });
+
+  it("admin and volunteer chart services call real chart endpoints", async () => {
+    const fetchMock = vi.fn().mockImplementation(() => jsonResponse({ success: true, data: { period: "weekly", points: [] } }));
+    vi.stubGlobal("fetch", fetchMock);
 
     await adminService.charts("weekly");
-    expect(fetchMock.mock.calls[1][0]).toBe("http://localhost:5000/api/admin/charts?period=weekly");
+    await volunteerService.charts("monthly");
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:5000/api/admin/charts?period=weekly");
+    expect(fetchMock.mock.calls[1][0]).toBe("http://localhost:5000/api/volunteer/charts?period=monthly");
   });
 
   it("funding verification posts gateway field names", async () => {

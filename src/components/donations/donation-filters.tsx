@@ -26,11 +26,11 @@ export function DonationFilters({
   const [bloodGroup, setBloodGroup] = useState("all");
 
   return (
-    <div className="grid gap-4 rounded-xl border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
+    <div className="grid gap-4 rounded-2xl border border-border/70 bg-card p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
       <div className="space-y-2">
-        <Label>Status</Label>
+        <Label htmlFor="filter-status">Status</Label>
         <Select value={status} onValueChange={setStatus}>
-          <SelectTrigger className="w-full">
+          <SelectTrigger id="filter-status" className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -43,9 +43,9 @@ export function DonationFilters({
         </Select>
       </div>
       <div className="space-y-2">
-        <Label>District</Label>
+        <Label htmlFor="filter-district">District</Label>
         <Select value={district} onValueChange={setDistrict}>
-          <SelectTrigger className="w-full">
+          <SelectTrigger id="filter-district" className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -59,9 +59,9 @@ export function DonationFilters({
         </Select>
       </div>
       <div className="space-y-2">
-        <Label>Blood group</Label>
+        <Label htmlFor="filter-blood-group">Blood group</Label>
         <Select value={bloodGroup} onValueChange={setBloodGroup}>
-          <SelectTrigger className="w-full">
+          <SelectTrigger id="filter-blood-group" className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -74,17 +74,7 @@ export function DonationFilters({
           </SelectContent>
         </Select>
       </div>
-      <Button
-        onClick={() =>
-          onApply({
-            status: status === "all" ? undefined : (status as DonationListQuery["status"]),
-            district: district === "all" ? undefined : district,
-            bloodGroup:
-              bloodGroup === "all" ? undefined : (bloodGroup as DonationListQuery["bloodGroup"]),
-            page: 1,
-          })
-        }
-      >
+      <Button onClick={() => onApply({ status: status === "all" ? undefined : (status as DonationListQuery["status"]), district: district === "all" ? undefined : district, bloodGroup: bloodGroup === "all" ? undefined : (bloodGroup as DonationListQuery["bloodGroup"]), page: 1 })}>
         <Search aria-hidden="true" />
         Apply filters
       </Button>

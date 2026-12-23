@@ -32,7 +32,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setIsLoading(true);
     try {
       const session = await authService.getSession();
-      const restoredUser = session?.user ?? null;
+      let restoredUser = session?.user ?? null;
+      if (restoredUser) {
+        try {
+          // Backend reloads from MongoDB, so role/block changes take effect
+          // immediately even if Better Auth's cookie cache is still warm.
+          restoredUser = await authService.getMe();
+        } catch {
+          // Fall back to the cached session user if the profile lookup fails.
+        }
+      }
       setUser(restoredUser);
 
       let restoredToken: string | null = null;

@@ -3,11 +3,14 @@
 import { DollarSign, FileHeart, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { DonationTrendChart } from "@/components/shared/donation-trend-chart";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiRequestError } from "@/lib/api";
 import { volunteerService } from "@/services/volunteer.service";
-import type { VolunteerStats as VolunteerStatsData } from "@/types/admin";
+import type { ChartPeriod, VolunteerStats as VolunteerStatsData } from "@/types/admin";
+
+const loadCharts = (period: ChartPeriod) => volunteerService.charts(period);
 
 export function VolunteerStats() {
   const [stats, setStats] = useState<VolunteerStatsData | null>(null);
@@ -39,6 +42,7 @@ export function VolunteerStats() {
   }
 
   return (
+    <div className="space-y-4">
     <div className="grid gap-4 sm:grid-cols-3">
       <Card>
         <CardHeader className="flex-row items-center gap-3 pb-2">
@@ -63,6 +67,8 @@ export function VolunteerStats() {
           {stats.funding} {stats.currency}
         </CardContent>
       </Card>
+    </div>
+    <DonationTrendChart title="Donation request trend" fetcher={loadCharts} />
     </div>
   );
 }

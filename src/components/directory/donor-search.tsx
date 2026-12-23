@@ -45,7 +45,16 @@ export function DonorSearch() {
         setError(null);
       })
       .catch((cause) => {
-        if (active) setError(cause instanceof ApiRequestError ? cause.message : "Could not search donors");
+        if (!active) return;
+        if (cause instanceof ApiRequestError && cause.status === 404) {
+          setError(
+            "Donor search endpoint not found. Check NEXT_PUBLIC_API_URL — it must include /api."
+          );
+        } else {
+          setError(
+            cause instanceof ApiRequestError ? cause.message : "Could not search donors"
+          );
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -71,9 +80,9 @@ export function DonorSearch() {
 
       <div className="glass-panel grid gap-4 rounded-3xl p-6 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
         <div className="space-y-2">
-          <Label>Blood group</Label>
+          <Label htmlFor="donor-blood-group">Blood group</Label>
           <Select value={bloodGroup} onValueChange={setBloodGroup}>
-            <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+            <SelectTrigger id="donor-blood-group" className="w-full"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All groups</SelectItem>
               {BLOOD_GROUPS.map((group) => <SelectItem key={group} value={group}>{group}</SelectItem>)}
@@ -81,9 +90,9 @@ export function DonorSearch() {
           </Select>
         </div>
         <div className="space-y-2">
-          <Label>District</Label>
+          <Label htmlFor="donor-district">District</Label>
           <Select value={district} onValueChange={(value) => { setDistrict(value); setUpazila("all"); }}>
-            <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+            <SelectTrigger id="donor-district" className="w-full"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All districts</SelectItem>
               {DISTRICTS.map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}
@@ -91,9 +100,9 @@ export function DonorSearch() {
           </Select>
         </div>
         <div className="space-y-2">
-          <Label>Upazila</Label>
+          <Label htmlFor="donor-upazila">Upazila</Label>
           <Select value={upazila} onValueChange={setUpazila} disabled={district === "all"}>
-            <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+            <SelectTrigger id="donor-upazila" className="w-full"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All upazilas</SelectItem>
               {upazilasFor(district).map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}

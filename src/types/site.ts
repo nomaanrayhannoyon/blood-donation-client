@@ -17,14 +17,6 @@ export interface ContactDetail {
   icon: LucideIcon;
 }
 
-export interface PublicStats {
-  donors: number;
-  pendingRequests: number;
-  totalRequests: number;
-  totalFunding: number;
-  currency: string;
-}
-
 export interface FeatureItem {
   title: string;
   description: string;

@@ -61,13 +61,6 @@ export interface RequestStatusUpdate {
   status: DonationStatus;
 }
 
-export interface VolunteerStats {
-  donors: number;
-  funding: number;
-  requests: number;
-  currency: string;
-}
-
 export type ChartPeriod = "daily" | "weekly" | "monthly";
 
 export interface DonationChartPoint {
@@ -78,4 +71,11 @@ export interface DonationChartPoint {
 export interface DonationChart {
   period: ChartPeriod;
   points: DonationChartPoint[];
+}
+
+export interface VolunteerStats {
+  donors: number;
+  funding: number;
+  requests: number;
+  currency: string;
 }

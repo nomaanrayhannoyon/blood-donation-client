@@ -71,6 +71,32 @@ describe("apiClient", () => {
     });
   });
 
+  it("appends /api when the configured base URL omits it", async () => {
+    const configured = process.env.NEXT_PUBLIC_API_URL;
+    const fetchMock = vi.fn().mockImplementation(() => jsonResponse({ success: true, data: {} }));
+    vi.stubGlobal("fetch", fetchMock);
+    process.env.NEXT_PUBLIC_API_URL = "http://localhost:5000";
+    try {
+      await apiClient.get("/users/donors");
+      expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:5000/api/users/donors");
+    } finally {
+      process.env.NEXT_PUBLIC_API_URL = configured;
+    }
+  });
+
+  it("normalises a duplicated /api segment", async () => {
+    const configured = process.env.NEXT_PUBLIC_API_URL;
+    const fetchMock = vi.fn().mockImplementation(() => jsonResponse({ success: true, data: {} }));
+    vi.stubGlobal("fetch", fetchMock);
+    process.env.NEXT_PUBLIC_API_URL = "http://localhost:5000/api/api/";
+    try {
+      await apiClient.get("/users/donors");
+      expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:5000/api/users/donors");
+    } finally {
+      process.env.NEXT_PUBLIC_API_URL = configured;
+    }
+  });
+
   it("does not mask a missing API URL as a network failure", async () => {
     const configured = process.env.NEXT_PUBLIC_API_URL;
     const fetchMock = vi.fn();

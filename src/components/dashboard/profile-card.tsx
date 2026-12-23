@@ -31,24 +31,44 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  DISTRICTS,
+  isValidDistrict,
+  isValidUpazilaForDistrict,
+  upazilasFor,
+} from "@/constants/locations";
 import { BLOOD_GROUPS } from "@/constants/user";
 import { useAuth } from "@/contexts/auth-context";
 import { ApiRequestError } from "@/lib/api";
 import { userService } from "@/services/user.service";
 import type { PublicUser, UpdateProfileInput } from "@/types/user";
 
-const profileSchema = z.object({
-  name: z.string().trim().min(2, "Enter your full name").max(100),
-  image: z
-    .string()
-    .trim()
-    .url("Enter a valid image URL")
-    .optional()
-    .or(z.literal("")),
-  bloodGroup: z.enum(BLOOD_GROUPS),
-  district: z.string().trim().min(1, "Enter your district"),
-  upazila: z.string().trim().min(1, "Enter your upazila"),
-});
+const profileSchema = z
+  .object({
+    name: z.string().trim().min(2, "Enter your full name").max(100),
+    image: z
+      .string()
+      .trim()
+      .url("Enter a valid image URL")
+      .optional()
+      .or(z.literal("")),
+    bloodGroup: z.enum(BLOOD_GROUPS),
+    district: z.string().refine(isValidDistrict, "Select a valid district"),
+    upazila: z.string().min(1, "Select an upazila"),
+  })
+  .superRefine((values, ctx) => {
+    if (
+      values.district &&
+      values.upazila &&
+      !isValidUpazilaForDistrict(values.upazila, values.district)
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["upazila"],
+        message: "Upazila does not belong to the selected district",
+      });
+    }
+  });
 
 type ProfileValues = z.infer<typeof profileSchema>;
 
@@ -84,6 +104,8 @@ export function ProfileCard() {
     watch,
     formState: { errors, isSubmitting },
   } = useForm<ProfileValues>({ resolver: zodResolver(profileSchema) });
+
+  const district = watch("district");
 
   useEffect(() => {
     let active = true;
@@ -267,14 +289,58 @@ export function ProfileCard() {
 
               <div className="space-y-2">
                 <Label htmlFor="district">District</Label>
-                <Input id="district" aria-invalid={!!errors.district} {...register("district")} />
+                <Controller
+                  control={control}
+                  name="district"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value}
+                      onValueChange={(value) => {
+                        field.onChange(value);
+                        setValue("upazila", "", { shouldValidate: false });
+                      }}
+                    >
+                      <SelectTrigger id="district" className="w-full">
+                        <SelectValue placeholder="Select district" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {DISTRICTS.map((item) => (
+                          <SelectItem key={item} value={item}>{item}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
                 {errors.district ? <p className="text-sm text-destructive">{errors.district.message}</p> : null}
               </div>
 
               <div className="space-y-2 sm:col-span-2">
                 <Label htmlFor="upazila">Upazila</Label>
-                <Input id="upazila" aria-invalid={!!errors.upazila} {...register("upazila")} />
+                <Controller
+                  control={control}
+                  name="upazila"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      disabled={!district}
+                    >
+                      <SelectTrigger id="upazila" className="w-full">
+                        <SelectValue placeholder="Select upazila" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {field.value && !upazilasFor(district).includes(field.value) ? (
+                          <SelectItem value={field.value}>{field.value}</SelectItem>
+                        ) : null}
+                        {upazilasFor(district).map((item) => (
+                          <SelectItem key={item} value={item}>{item}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
                 {errors.upazila ? <p className="text-sm text-destructive">{errors.upazila.message}</p> : null}
+                {!district ? <p className="text-xs text-muted-foreground">Select a district first.</p> : null}
               </div>
             </div>
 

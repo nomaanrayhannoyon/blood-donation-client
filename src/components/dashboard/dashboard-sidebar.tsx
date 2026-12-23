@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { LogoutButton } from "@/components/auth/logout-button";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { useAuth } from "@/contexts/auth-context";
 import { cn } from "@/lib/utils";
@@ -52,16 +51,13 @@ export function DashboardSidebar() {
           href={link.href}
           aria-current={isActive(link.href) ? "page" : undefined}
           className={cn(
-            "shrink-0 rounded-xl px-4 py-2.5 text-sm font-semibold text-muted-foreground transition-all hover:bg-brand-soft hover:text-brand-dark motion-reduce:transition-none",
+            "shrink-0 rounded-xl px-4 py-2.5 text-sm font-semibold text-muted-foreground transition-all hover:bg-brand-soft hover:text-orange-hover motion-reduce:transition-none",
             isActive(link.href) && "bg-brand text-brand-foreground shadow-[0_8px_20px_-10px_var(--brand)] hover:bg-brand hover:text-brand-foreground"
           )}
         >
           {link.label}
         </Link>
       ))}
-      <div className="mt-auto pt-4 md:border-t md:border-border">
-        <LogoutButton />
-      </div>
     </nav>
   );
 }

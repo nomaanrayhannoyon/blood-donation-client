@@ -150,9 +150,10 @@ async function request<T>(
     if (cause instanceof Error && cause.name === "AbortError") {
       throw new ApiRequestError(0, "Request cancelled");
     }
+    const reason = cause instanceof Error ? cause.message : "unknown error";
     throw new ApiRequestError(
       0,
-      "Network request failed. Check NEXT_PUBLIC_API_URL and that the API server is running."
+      `Network request failed. Check NEXT_PUBLIC_API_URL, CORS CLIENT_URL, and that the API server is running. (${reason})`
     );
   }
 

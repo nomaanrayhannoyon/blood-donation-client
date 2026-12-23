@@ -30,7 +30,6 @@ import {
 } from "@/components/ui/select";
 import { BLOOD_GROUPS } from "@/constants/user";
 import { DISTRICTS, upazilasFor } from "@/constants/locations";
-import { useAuth } from "@/contexts/auth-context";
 import { ApiRequestError } from "@/lib/api";
 import { authService } from "@/services/auth.service";
 
@@ -64,7 +63,6 @@ type RegisterValues = z.infer<typeof registerSchema>;
 
 export function RegisterForm() {
   const router = useRouter();
-  const { refresh } = useAuth();
   const [serverError, setServerError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
@@ -265,12 +263,6 @@ export function RegisterForm() {
               {errors.confirmPassword ? <p className="text-sm text-destructive">{errors.confirmPassword.message}</p> : null}
             </div>
 
-            <div className="space-y-2">
-              <Button type="button" onClick={() => router.push("/api/auth/google")} className="w-full flex items-center justify-center gap-2">
-                <img src="https://ssl.gstatic.com/identity/images/g-logo.svg" alt="Google" className="h-5 w-auto" />
-                Sign in with Google
-              </Button>
-            </div>
           </div>
 
           {serverError ? (
