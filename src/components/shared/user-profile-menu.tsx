@@ -14,6 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { getDashboardPath } from "@/constants/navigation";
 import { useAuth } from "@/contexts/auth-context";
 import { cn } from "@/lib/utils";
 
@@ -62,7 +63,14 @@ export function UserProfileMenu({ className }: { className?: string }) {
               {initials(user.name)}
             </AvatarFallback>
           </Avatar>
-          <span className="max-w-[140px] truncate">{user.name}</span>
+          <span className="flex min-w-0 flex-col text-left leading-tight">
+            <span className="max-w-[140px] truncate text-xs font-semibold sm:text-sm">
+              {user.name}
+            </span>
+            <span className="max-w-[140px] truncate text-[10px] font-normal text-muted-foreground">
+              {user.email}
+            </span>
+          </span>
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -72,12 +80,16 @@ export function UserProfileMenu({ className }: { className?: string }) {
         <DropdownMenuLabel className="px-2 py-1.5 text-xs font-normal text-muted-foreground">
           Signed in as
           <span className="mt-0.5 block truncate text-sm font-semibold text-foreground">
-            {user.email}
+            {user.name}
+          </span>
+          <span className="block truncate text-xs">{user.email}</span>
+          <span className="mt-1 block text-[10px] font-semibold uppercase tracking-wider text-brand-text">
+            {user.role}
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="bg-border" />
         <DropdownMenuItem asChild className="rounded-xl px-3 py-2 focus:bg-brand-soft focus:text-brand-text">
-          <Link href="/dashboard">
+          <Link href={getDashboardPath(user.role)}>
             <LayoutDashboard aria-hidden="true" />
             Dashboard
           </Link>
@@ -85,7 +97,7 @@ export function UserProfileMenu({ className }: { className?: string }) {
         <DropdownMenuItem asChild className="rounded-xl px-3 py-2 focus:bg-brand-soft focus:text-brand-text">
           <Link href="/dashboard/profile">
             <User aria-hidden="true" />
-            Profile
+            My Profile
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator className="bg-border" />

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { DashboardIdentity } from "@/components/dashboard/dashboard-identity";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { useAuth } from "@/contexts/auth-context";
 import { cn } from "@/lib/utils";
@@ -58,6 +59,9 @@ export function DashboardSidebar() {
           {link.label}
         </Link>
       ))}
+      <div className="mt-auto hidden border-t border-border/70 pt-4 md:block">
+        <DashboardIdentity showEmail />
+      </div>
     </nav>
   );
 }

@@ -1,6 +1,7 @@
 import { Clock3, Mail, MapPin, Phone } from "lucide-react";
 
 import type { ContactDetail, FooterSection, NavItem } from "@/types/site";
+import type { UserRole } from "@/types/user";
 
 export const siteName = "VitalDrop";
 export const siteTagline = "Blood Donation Network";
@@ -12,6 +13,13 @@ export const mainNav: NavItem[] = [
   { label: "Donation Requests", href: "/donations" },
   { label: "Find a Donor", href: "/donors" },
 ];
+
+/** Destination chosen strictly from the authenticated database user's role. */
+export function getDashboardPath(role: UserRole): string {
+  if (role === "admin") return "/dashboard/admin";
+  if (role === "volunteer") return "/dashboard/volunteer";
+  return "/dashboard";
+}
 
 export const footerNav: FooterSection[] = [
   {

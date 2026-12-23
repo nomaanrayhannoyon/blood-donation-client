@@ -59,7 +59,7 @@ Import `client/` as a standalone project and set these at build time:
 2. `/api/health` reports `status: "ok"`, `database: "connected"`.
 3. Register, reload `/dashboard`, confirm session survives reload.
 4. Create a request, browse `/donations`, open details and confirm the donate modal transitions status to `inprogress`.
-5. Sign in as admin/volunteer and verify stats, user management and status controls.
+5. Promote your own registered account to admin using `server/ADMIN_SETUP.md`, then sign in as admin/volunteer and verify role-based dashboards, charts, user management and status controls.
 6. Complete an SSLCommerz **sandbox** checkout and verify funding history and total funding update.
 7. Ask the assistant a question and confirm the medical disclaimer appears.
 8. Submit the homepage contact form, search donors while signed out, and upload an avatar.

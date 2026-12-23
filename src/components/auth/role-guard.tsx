@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
+import { getDashboardPath } from "@/constants/navigation";
 import { useAuth } from "@/contexts/auth-context";
 import type { UserRole } from "@/types/user";
 
@@ -19,8 +20,10 @@ export function RoleGuard({
   const allowed = !!user && roles.includes(user.role);
 
   useEffect(() => {
-    if (!isLoading && !allowed) router.replace("/dashboard");
-  }, [isLoading, allowed, router]);
+    if (isLoading || allowed) return;
+    // Role comes from the authenticated database user, not from the route.
+    router.replace(user ? getDashboardPath(user.role) : "/login");
+  }, [isLoading, allowed, user, router]);
 
   if (isLoading || !allowed) {
     return (

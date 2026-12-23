@@ -11,7 +11,7 @@ export default function AuthLayout({
       >
         <div aria-hidden="true" className="pointer-events-none absolute -left-32 top-10 size-[30rem] rounded-full bg-brand/15 blur-3xl animate-glow" />
         <div aria-hidden="true" className="pointer-events-none absolute -right-24 bottom-0 size-[28rem] rounded-full bg-mint/10 blur-3xl animate-glow [animation-delay:2s]" />
-        <div className="relative w-full max-w-2xl animate-rise">{children}</div>
+        <div className="relative w-full max-w-3xl animate-rise">{children}</div>
       </main>
     </PublicOnlyRoute>
   );

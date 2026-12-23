@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { DonationTrendChart } from "@/components/shared/donation-trend-chart";
+import { StatusDistributionChart } from "@/components/shared/status-distribution-chart";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiRequestError } from "@/lib/api";
@@ -84,26 +85,16 @@ export function AdminDashboard() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card className="border-border/70">
-          <CardHeader><CardTitle className="text-base font-semibold">Requests by status</CardTitle></CardHeader>
-          <CardContent className="space-y-3">
-            {(["pending", "inprogress", "done", "canceled"] as const).map((status) => {
-              const count = stats.requests[status];
-              const pct = stats.requests.total > 0 ? Math.round((count / stats.requests.total) * 100) : 0;
-              return (
-                <div key={status} className="space-y-1">
-                  <div className="flex justify-between text-xs">
-                    <span className="font-medium capitalize text-foreground">{status}</span>
-                    <span className="text-muted-foreground">{count} ({pct}%)</span>
-                  </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-elevated">
-                    <div className="h-full rounded-full bg-brand" style={{ width: `${pct}%` }} />
-                  </div>
-                </div>
-              );
-            })}
-          </CardContent>
-        </Card>
+        <StatusDistributionChart
+          title="Requests by status"
+          counts={{
+            pending: stats.requests.pending,
+            inprogress: stats.requests.inprogress,
+            done: stats.requests.done,
+            canceled: stats.requests.canceled,
+          }}
+          total={stats.requests.total}
+        />
         <DonationTrendChart title="Donation request trend" fetcher={loadCharts} />
       </div>
 

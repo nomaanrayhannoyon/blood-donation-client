@@ -29,18 +29,20 @@ import { UserProfileMenu } from "./user-profile-menu";
 describe("UserProfileMenu", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("shows the authenticated avatar initials and name", () => {
+  it("shows the authenticated avatar initials, name and email", () => {
     render(<UserProfileMenu />);
-    expect(screen.getByRole("button", { name: "Account menu" })).toHaveTextContent("Asha Rahman");
+    const trigger = screen.getByRole("button", { name: "Account menu" });
+    expect(trigger).toHaveTextContent("Asha Rahman");
+    expect(trigger).toHaveTextContent("asha@test.com");
     expect(screen.getByText("AR")).toBeInTheDocument();
   });
 
-  it("opens a dropdown with Dashboard, Profile and Logout", async () => {
+  it("opens a dropdown with Dashboard, My Profile and Logout", async () => {
     const user = userEvent.setup();
     render(<UserProfileMenu />);
     await user.click(screen.getByRole("button", { name: "Account menu" }));
     expect(await screen.findByRole("menuitem", { name: "Dashboard" })).toHaveAttribute("href", "/dashboard");
-    expect(screen.getByRole("menuitem", { name: "Profile" })).toHaveAttribute("href", "/dashboard/profile");
+    expect(screen.getByRole("menuitem", { name: "My Profile" })).toHaveAttribute("href", "/dashboard/profile");
     expect(screen.getByRole("menuitem", { name: "Logout" })).toBeInTheDocument();
   });
 });

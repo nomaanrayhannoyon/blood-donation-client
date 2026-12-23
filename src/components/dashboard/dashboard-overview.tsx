@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { DonationCard } from "@/components/donations/donation-card";
+import { StatusDistributionChart } from "@/components/shared/status-distribution-chart";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/auth-context";
 import { ApiRequestError } from "@/lib/api";
@@ -24,7 +25,7 @@ export function DashboardOverview() {
     }
     let active = true;
     donationService
-      .listMine({ page: 1, limit: 3 })
+      .listMine({ page: 1, limit: 100 })
       .then((data) => {
         if (active) setRequests(data.items);
       })
@@ -69,6 +70,19 @@ export function DashboardOverview() {
       </div>
 
       {user?.role === "donor" ? (
+        <StatusDistributionChart
+          title="My requests by status"
+          counts={{
+            pending: requests.filter((r) => r.status === "pending").length,
+            inprogress: requests.filter((r) => r.status === "inprogress").length,
+            done: requests.filter((r) => r.status === "done").length,
+            canceled: requests.filter((r) => r.status === "canceled").length,
+          }}
+          total={requests.length}
+        />
+      ) : null}
+
+      {user?.role === "donor" ? (
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-semibold">Recent requests</h2>
@@ -90,7 +104,7 @@ export function DashboardOverview() {
             </p>
           ) : (
             <div className="grid gap-4 md:grid-cols-3">
-              {requests.map((request) => (
+              {requests.slice(0, 3).map((request) => (
                 <DonationCard key={request.id} request={request} />
               ))}
             </div>
