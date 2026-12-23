@@ -1,10 +1,10 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff, Loader2, ShieldCheck, UserRound, UsersRound } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -23,7 +23,6 @@ import { getDashboardPath } from "@/constants/navigation";
 import { useAuth } from "@/contexts/auth-context";
 import { ApiRequestError } from "@/lib/api";
 import { authService } from "@/services/auth.service";
-import type { UserRole } from "@/types/user";
 
 const loginSchema = z.object({
   email: z.string().trim().email("Enter a valid email address"),
@@ -32,39 +31,11 @@ const loginSchema = z.object({
 
 type LoginValues = z.infer<typeof loginSchema>;
 
-const roleGuides: {
-  role: UserRole;
-  title: string;
-  description: string;
-  icon: typeof UserRound;
-}[] = [
-  {
-    role: "donor",
-    title: "Donor",
-    description: "Manage your profile, post requests and respond to people in need.",
-    icon: UserRound,
-  },
-  {
-    role: "volunteer",
-    title: "Volunteer",
-    description: "Review all requests and update their status. Promoted by an admin.",
-    icon: UsersRound,
-  },
-  {
-    role: "admin",
-    title: "Admin",
-    description: "Full platform statistics, user management and status controls.",
-    icon: ShieldCheck,
-  },
-];
-
 export function LoginForm() {
   const router = useRouter();
   const { refresh } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
-  const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
-  const emailRef = useRef<HTMLInputElement | null>(null);
   const {
     register,
     handleSubmit,
@@ -121,7 +92,6 @@ export function LoginForm() {
                 {...emailField}
                 ref={(node) => {
                   emailField.ref(node);
-                  emailRef.current = node;
                 }}
               />
               {errors.email ? <p className="text-sm text-destructive">{errors.email.message}</p> : null}
@@ -155,12 +125,6 @@ export function LoginForm() {
               {errors.password ? <p className="text-sm text-destructive">{errors.password.message}</p> : null}
             </div>
 
-            {serverError ? (
-              <p role="alert" className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                {serverError}
-              </p>
-            ) : null}
-
             <Button type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
@@ -181,75 +145,6 @@ export function LoginForm() {
           </p>
         </CardContent>
       </Card>
-
-      <section
-        id="role-guide"
-        aria-label="Role sign-in guidance"
-        className="rounded-2xl border border-border/70 bg-card/80 p-5 backdrop-blur"
-      >
-        <p className="eyebrow">Sign in by role</p>
-        <h2 className="mt-1 text-lg font-semibold">
-          Choose your role to see what&apos;s available
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Every role uses the same email and password form above. Your permissions and
-          destination dashboard are verified from your database account after sign-in;
-          no role is selected in the URL or sent with your credentials.
-        </p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          {roleGuides.map((guide) => {
-            const Icon = guide.icon;
-            const selected = selectedRole === guide.role;
-            return (
-              <div
-                key={guide.role}
-                className={`flex flex-col items-start gap-2 rounded-xl border p-4 transition-colors motion-reduce:transition-none ${
-                  selected
-                    ? "border-brand/70 bg-brand-soft"
-                    : "border-border/70 bg-surface/60 hover:border-brand/40 hover:bg-brand-soft/50"
-                }`}
-              >
-                <button
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => {
-                    setSelectedRole(guide.role);
-                    emailRef.current?.focus();
-                  }}
-                  className="flex flex-col items-start gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <Icon className="size-5 text-brand-text" aria-hidden="true" />
-                  <span className="text-sm font-semibold">{guide.title} sign in</span>
-                  <span className="text-xs leading-relaxed text-muted-foreground">
-                    {guide.description}
-                  </span>
-                </button>
-                {guide.role === "donor" ? (
-                  <Link
-                    href="/register"
-                    className="mt-auto pt-1 text-xs font-medium text-brand-text hover:underline"
-                  >
-                    No account yet? Register as a donor
-                  </Link>
-                ) : (
-                  <span className="mt-auto pt-1 text-xs font-medium text-brand-text">
-                    Use your registered credentials above
-                  </span>
-                )}
-              </div>
-            );
-          })}
-        </div>
-        {selectedRole ? (
-          <p className="mt-3 rounded-xl bg-brand-soft px-3 py-2 text-xs text-brand-text">
-            {selectedRole === "admin"
-              ? "Admin access is granted server-side to promoted accounts only. No default admin credentials exist."
-              : selectedRole === "volunteer"
-                ? "Volunteer access is granted by an admin from User Management. Sign in with your own registered email and password."
-                : "Donors are assigned automatically at registration. Sign in with your registered email and password."}
-          </p>
-        ) : null}
-      </section>
     </div>
   );
 }
