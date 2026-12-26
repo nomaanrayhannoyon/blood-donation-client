@@ -48,16 +48,11 @@ const registerSchema = z
     district: z.string().trim().min(2, "Enter your district"),
     upazila: z.string().trim().min(2, "Enter your upazila"),
     password: z.string().min(8, "Use at least 8 characters"),
-    confirmPassword: z.string().min(8, "Use at least 8 characters"),
   })
   .refine(
     (values) => upazilasFor(values.district).includes(values.upazila) || values.upazila === "",
     { path: ["upazila"], message: "Upazila does not belong to the selected district" }
-  )
-  .refine((values) => values.password === values.confirmPassword, {
-    path: ["confirmPassword"],
-    message: "Passwords do not match",
-  });
+  );
 
 type RegisterValues = z.infer<typeof registerSchema>;
 
@@ -83,7 +78,6 @@ export function RegisterForm() {
       district: "",
       upazila: "",
       password: "",
-      confirmPassword: "",
     },
   });
 
@@ -258,12 +252,10 @@ export function RegisterForm() {
             </div>
 
             <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="confirmPassword">Confirm password</Label>
-              <Input id="confirmPassword" type="password" autoComplete="new-password" aria-invalid={!!errors.confirmPassword} {...register("confirmPassword")} />
-              {errors.confirmPassword ? <p className="text-sm text-destructive">{errors.confirmPassword.message}</p> : null}
+              <Label htmlFor="password">Password</Label>
+              <Input id="password" type="password" autoComplete="new-password" aria-invalid={!!errors.password} {...register("password")} />
+              {errors.password ? <p className="text-sm text-destructive">{errors.password.message}</p> : null}
             </div>
-
-          </div>
 
           {serverError ? (
             <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
@@ -286,6 +278,7 @@ export function RegisterForm() {
               "Create account"
             )}
           </Button>
+        </div>
         </form>
 
         <p className="mt-6 text-center text-sm text-muted-foreground">

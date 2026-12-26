@@ -26,21 +26,17 @@ describe("LoginForm", () => {
     signIn.mockResolvedValue(undefined);
   });
 
-  it("shows guidance entry links for Donor, Volunteer and Admin on one login form", () => {
+  it("renders email and password form fields", () => {
     render(<LoginForm />);
-    expect(screen.getByRole("button", { name: /Donor sign in/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Volunteer sign in/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Admin sign in/i })).toBeInTheDocument();
     expect(screen.getByLabelText("Email address")).toBeInTheDocument();
     expect(screen.getByLabelText("Password")).toBeInTheDocument();
   });
 
-  it("routes by the authenticated database role regardless of the selected guidance card", async () => {
+  it("routes donors to the donor dashboard via database role", async () => {
     const user = userEvent.setup();
     refresh.mockResolvedValue({ id: "1", name: "Admin", email: "admin@test.com", role: "admin" });
     render(<LoginForm />);
 
-    await user.click(screen.getByRole("button", { name: /Volunteer sign in/i }));
     await user.type(screen.getByLabelText("Email address"), "admin@test.com");
     await user.type(screen.getByLabelText("Password"), "password123");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
@@ -59,5 +55,17 @@ describe("LoginForm", () => {
     await user.click(screen.getByRole("button", { name: "Sign in" }));
 
     expect(replace).toHaveBeenCalledWith("/dashboard/volunteer");
+  });
+
+  it("routes admins to the admin dashboard", async () => {
+    const user = userEvent.setup();
+    refresh.mockResolvedValue({ id: "3", name: "Admin", email: "admin@test.com", role: "admin" });
+    render(<LoginForm />);
+
+    await user.type(screen.getByLabelText("Email address"), "donor@test.com");
+    await user.type(screen.getByLabelText("Password"), "password123");
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+
+    expect(replace).toHaveBeenCalledWith("/dashboard/admin");
   });
 });

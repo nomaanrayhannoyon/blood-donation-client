@@ -137,6 +137,10 @@ export function LoginForm() {
             </Button>
           </form>
 
+          {serverError ? (
+            <p className="mt-2 text-sm text-destructive text-center">{serverError}</p>
+          ) : null}
+
           <p className="mt-6 text-center text-sm text-muted-foreground">
             New to VitalDrop?{" "}
             <Link href="/register" className="font-medium text-brand hover:underline">
